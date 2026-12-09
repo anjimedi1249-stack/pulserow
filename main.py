@@ -1,16 +1,17 @@
 import os
 import re
 import time
+import hashlib
 import sqlite3
 import shutil
 from datetime import datetime
-from typing import Any, List
+from typing import Any, List, Optional
 
 import openpyxl
 from pptx import Presentation
 from pptx.util import Pt
 from fastapi import FastAPI, UploadFile, File, Form, HTTPException
-from fastapi.responses import FileResponse, HTMLResponse
+from fastapi.responses import FileResponse, HTMLResponse, Response
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
@@ -20,7 +21,7 @@ try:
 except ImportError:
     HAS_CALAMINE = False
 
-app = FastAPI(title="PulseRow Engine")
+app = FastAPI(title="PulseRow Desktop & Cloud Engine")
 
 app.add_middleware(
     CORSMiddleware,
@@ -31,6 +32,32 @@ app.add_middleware(
 
 STORAGE_DIR = "workspaces"
 os.makedirs(STORAGE_DIR, exist_ok=True)
+USERS_DB = os.path.join(STORAGE_DIR, "users_auth.db")
+
+
+def init_users_db():
+    conn = sqlite3.connect(USERS_DB)
+    cur = conn.cursor()
+    cur.execute("""
+        CREATE TABLE IF NOT EXISTS users (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            full_name TEXT NOT NULL,
+            email TEXT UNIQUE NOT NULL,
+            password_hash TEXT NOT NULL,
+            provider TEXT DEFAULT 'email',
+            plan TEXT DEFAULT 'Starter (Free)',
+            created_at TEXT
+        )
+    """)
+    conn.commit()
+    conn.close()
+
+
+init_users_db()
+
+
+def hash_pw(pw: str) -> str:
+    return hashlib.sha256(pw.encode("utf-8")).hexdigest()
 
 
 def clean_numeric_fast(val: Any) -> float | None:
@@ -58,17 +85,30 @@ def col_letters_list(count: int = 26) -> List[str]:
     return [chr(65 + i) for i in range(count)]
 
 
-def ensure_sheets_table(cur: sqlite3.Cursor):
-    """Ensures pr_sheets metadata table exists even on older .prow files."""
+def ensure_aux_tables(cur: sqlite3.Cursor):
+    """Ensures pr_sheets and pr_styles exist on every .prow workbook."""
     cur.execute("CREATE TABLE IF NOT EXISTS pr_sheets (sheet_idx INTEGER, sheet_name TEXT UNIQUE)")
     cur.execute("SELECT COUNT(*) FROM pr_sheets")
     if cur.fetchone()[0] == 0:
         cur.execute("SELECT DISTINCT Sheet_Tab FROM pr_grid WHERE Sheet_Tab IS NOT NULL AND Sheet_Tab != ''")
-        existing = [r[0] for r in cur.fetchall()]
-        if not existing:
-            existing = ["Sheet1"]
+        existing = [r[0] for r in cur.fetchall()] or ["Sheet1"]
         for idx, sname in enumerate(existing):
             cur.execute("INSERT OR IGNORE INTO pr_sheets VALUES (?, ?)", (idx, sname))
+
+    cur.execute("""
+        CREATE TABLE IF NOT EXISTS pr_styles (
+            row_id INTEGER,
+            col_name TEXT,
+            bg_color TEXT DEFAULT '',
+            text_color TEXT DEFAULT '',
+            border_css TEXT DEFAULT '',
+            bold INTEGER DEFAULT 0,
+            italic INTEGER DEFAULT 0,
+            underline INTEGER DEFAULT 0,
+            align TEXT DEFAULT '',
+            PRIMARY KEY (row_id, col_name)
+        )
+    """)
 
 
 def ensure_default_book() -> str:
@@ -91,15 +131,13 @@ def create_blank_db(project_id: str, headers: List[str], initial_rows: int = 50)
     for i, h in enumerate(headers):
         cur.execute("INSERT INTO pr_meta VALUES (?, ?)", (i, h))
 
-    cur.execute("CREATE TABLE pr_sheets (sheet_idx INTEGER, sheet_name TEXT UNIQUE)")
-    cur.execute("INSERT INTO pr_sheets VALUES (0, 'Sheet1')")
-
     col_defs = ['"id" INTEGER PRIMARY KEY AUTOINCREMENT', '"Sheet_Tab" TEXT']
     for h in headers:
         col_defs.append(f'"{h}" TEXT')
         col_defs.append(f'"{h}__num" REAL')
 
     cur.execute(f"CREATE TABLE pr_grid ({', '.join(col_defs)})")
+    ensure_aux_tables(cur)
 
     rows_to_insert = [("Sheet1",) for _ in range(max(1, min(initial_rows, 500)))]
     cur.executemany('INSERT INTO pr_grid ("Sheet_Tab") VALUES (?)', rows_to_insert)
@@ -108,11 +146,50 @@ def create_blank_db(project_id: str, headers: List[str], initial_rows: int = 50)
     conn.close()
 
 
+# --- PYDANTIC MODELS ---
+class RegisterRequest(BaseModel):
+    full_name: str
+    email: str
+    password: str
+
+
+class LoginRequest(BaseModel):
+    email: str
+    password: str
+
+
+class GoogleAuthRequest(BaseModel):
+    email: str
+    full_name: str = ""
+
+
+class PlanUpgradeRequest(BaseModel):
+    email: str
+    plan: str
+
+
 class CellUpdate(BaseModel):
     project_id: str
     row_id: int
     column_name: str
     new_value: str
+
+
+class StyleCellItem(BaseModel):
+    row_id: int
+    column_name: str
+    bg_color: Optional[str] = None
+    text_color: Optional[str] = None
+    border_css: Optional[str] = None
+    bold: Optional[int] = None
+    italic: Optional[int] = None
+    underline: Optional[int] = None
+    align: Optional[str] = None
+
+
+class StyleUpdateRequest(BaseModel):
+    project_id: str
+    items: List[StyleCellItem]
 
 
 class BatchCellItem(BaseModel):
@@ -162,11 +239,151 @@ class FormulaApplyRequest(BaseModel):
     operand_b: str
 
 
+# --- AUTH & SUBSCRIPTION ROUTES ---
+@app.post("/api/auth/register")
+def register_user(payload: RegisterRequest):
+    email = payload.email.strip().lower()
+    if not email or "@" not in email:
+        raise HTTPException(status_code=400, detail="Enter a valid email address")
+    if len(payload.password) < 4:
+        raise HTTPException(status_code=400, detail="Password must be at least 4 characters")
+
+    conn = sqlite3.connect(USERS_DB)
+    cur = conn.cursor()
+    try:
+        cur.execute(
+            "INSERT INTO users (full_name, email, password_hash, provider, plan, created_at) VALUES (?, ?, ?, ?, ?, ?)",
+            (payload.full_name.strip() or email.split("@")[0], email, hash_pw(payload.password), "email", "Starter (Free)", datetime.now().isoformat())
+        )
+        conn.commit()
+    except sqlite3.IntegrityError:
+        conn.close()
+        raise HTTPException(status_code=400, detail="Account already exists. Please Sign In.")
+    conn.close()
+    return {"status": "ok", "user": {"full_name": payload.full_name.strip() or email.split("@")[0], "email": email, "plan": "Starter (Free)", "provider": "email"}}
+
+
+@app.post("/api/auth/login")
+def login_user(payload: LoginRequest):
+    email = payload.email.strip().lower()
+    conn = sqlite3.connect(USERS_DB)
+    conn.row_factory = sqlite3.Row
+    cur = conn.cursor()
+    cur.execute("SELECT * FROM users WHERE email = ?", (email,))
+    user = cur.fetchone()
+    conn.close()
+
+    if not user or user["password_hash"] != hash_pw(payload.password):
+        raise HTTPException(status_code=401, detail="Invalid email or password")
+
+    return {"status": "ok", "user": {"full_name": user["full_name"], "email": user["email"], "plan": user["plan"], "provider": user["provider"]}}
+
+
+@app.post("/api/auth/google")
+def google_login(payload: GoogleAuthRequest):
+    email = payload.email.strip().lower()
+    if not email or "@" not in email:
+        raise HTTPException(status_code=400, detail="Enter a valid Gmail address")
+
+    name = payload.full_name.strip() or email.split("@")[0].replace(".", " ").title()
+    conn = sqlite3.connect(USERS_DB)
+    conn.row_factory = sqlite3.Row
+    cur = conn.cursor()
+    cur.execute("SELECT * FROM users WHERE email = ?", (email,))
+    user = cur.fetchone()
+
+    if not user:
+        cur.execute(
+            "INSERT INTO users (full_name, email, password_hash, provider, plan, created_at) VALUES (?, ?, ?, ?, ?, ?)",
+            (name, email, "GOOGLE_OAUTH", "gmail", "Starter (Free)", datetime.now().isoformat())
+        )
+        conn.commit()
+        plan = "Starter (Free)"
+    else:
+        name = user["full_name"]
+        plan = user["plan"]
+
+    conn.close()
+    return {"status": "ok", "user": {"full_name": name, "email": email, "plan": plan, "provider": "gmail"}}
+
+
+@app.post("/api/auth/upgrade-plan")
+def upgrade_plan(payload: PlanUpgradeRequest):
+    conn = sqlite3.connect(USERS_DB)
+    cur = conn.cursor()
+    cur.execute("UPDATE users SET plan = ? WHERE email = ?", (payload.plan, payload.email.strip().lower()))
+    conn.commit()
+    conn.close()
+    return {"status": "upgraded", "plan": payload.plan}
+
+
+# --- DESKTOP APP DOWNLOAD LAUNCHERS (WINDOWS & MACOS) ---
+@app.get("/api/download/windows")
+def download_windows_installer():
+    bat_script = """@echo off
+title PulseRow Desktop for Windows
+echo Launching PulseRow Desktop Engine...
+start "" msedge --app="https://pulserow.onrender.com/?desktop=1" || start "" chrome --app="https://pulserow.onrender.com/?desktop=1"
+exit
+"""
+    return Response(
+        content=bat_script,
+        media_type="application/octet-stream",
+        headers={"Content-Disposition": 'attachment; filename="PulseRow_Windows_Setup.bat"'}
+    )
+
+
+@app.get("/api/download/mac")
+def download_mac_installer():
+    sh_script = """#!/bin/bash
+open -na "Google Chrome" --args --app="https://pulserow.onrender.com/?desktop=1" || open "https://pulserow.onrender.com/?desktop=1"
+"""
+    return Response(
+        content=sh_script,
+        media_type="application/octet-stream",
+        headers={"Content-Disposition": 'attachment; filename="PulseRow_macOS_Installer.command"'}
+    )
+
+
+# --- CORE WORKBOOK & GRID ROUTES ---
 @app.get("/", response_class=HTMLResponse)
 def serve_ui():
     ensure_default_book()
     with open("frontend/index.html", "r", encoding="utf-8") as f:
         return f.read()
+
+
+@app.get("/manifest.json")
+def get_manifest():
+    return {
+        "name": "PulseRow Operational Grid",
+        "short_name": "PulseRow",
+        "description": "High-Speed Operational Spreadsheet & Ledger Engine for Windows & macOS",
+        "start_url": "/?desktop=1",
+        "display": "standalone",
+        "background_color": "#ffffff",
+        "theme_color": "#107c41",
+        "icons": [
+            {
+                "src": "https://cdn-icons-png.flaticon.com/512/2965/2965327.png",
+                "sizes": "512x512",
+                "type": "image/png",
+                "purpose": "any maskable"
+            }
+        ]
+    }
+
+
+@app.get("/sw.js")
+def get_service_worker():
+    js_code = """
+    self.addEventListener('install', (e) => self.skipWaiting());
+    self.addEventListener('activate', (e) => e.waitUntil(clients.claim()));
+    self.addEventListener('fetch', (e) => {
+      e.respondWith(fetch(e.request).catch(() => caches.match(e.request)));
+    });
+    """
+    return HTMLResponse(content=js_code, media_type="application/javascript")
 
 
 @app.get("/api/workspaces")
@@ -239,14 +456,13 @@ def save_as_workbook(payload: SaveAsRequest):
 
 @app.post("/api/add-sheet")
 def add_sheet(payload: AddSheetRequest):
-    """Creates a new sheet tab inside the active .prow workbook."""
     db_path = get_db_path(payload.project_id)
     if not os.path.exists(db_path):
         raise HTTPException(status_code=404, detail="Workspace not found")
 
     conn = sqlite3.connect(db_path)
     cur = conn.cursor()
-    ensure_sheets_table(cur)
+    ensure_aux_tables(cur)
 
     cur.execute("SELECT sheet_name FROM pr_sheets ORDER BY sheet_idx")
     existing = [r[0] for r in cur.fetchall()]
@@ -284,7 +500,7 @@ def rename_sheet(payload: RenameSheetRequest):
 
     conn = sqlite3.connect(db_path)
     cur = conn.cursor()
-    ensure_sheets_table(cur)
+    ensure_aux_tables(cur)
 
     cur.execute("SELECT 1 FROM pr_sheets WHERE sheet_name = ?", (new_name,))
     if cur.fetchone():
@@ -306,7 +522,7 @@ def delete_sheet(project_id: str, sheet_name: str):
 
     conn = sqlite3.connect(db_path)
     cur = conn.cursor()
-    ensure_sheets_table(cur)
+    ensure_aux_tables(cur)
 
     cur.execute("SELECT COUNT(*) FROM pr_sheets")
     if cur.fetchone()[0] <= 1:
@@ -430,6 +646,7 @@ async def convert_to_prow(
         col_defs.append(f'"{h}__num" REAL')
 
     cur.execute(f"CREATE TABLE pr_grid ({', '.join(col_defs)})")
+    ensure_aux_tables(cur)
 
     placeholders = ", ".join(["?"] * (1 + num_cols * 2))
     insert_sql = f"INSERT INTO pr_grid VALUES (NULL, {placeholders})"
@@ -507,7 +724,7 @@ def load_grid(
     conn.row_factory = sqlite3.Row
     cur = conn.cursor()
 
-    ensure_sheets_table(cur)
+    ensure_aux_tables(cur)
     conn.commit()
 
     cur.execute("SELECT col_name FROM pr_meta ORDER BY col_idx")
@@ -540,6 +757,14 @@ def load_grid(
     cur.execute(query, params + [limit])
     rows = [dict(r) for r in cur.fetchall()]
 
+    row_ids = [r["id"] for r in rows]
+    styles_map = {}
+    if row_ids:
+        placeholders = ",".join(["?"] * len(row_ids))
+        cur.execute(f"SELECT * FROM pr_styles WHERE row_id IN ({placeholders})", row_ids)
+        for s in cur.fetchall():
+            styles_map[f"{s['row_id']}:{s['col_name']}"] = dict(s)
+
     totals = {}
     if include_totals:
         for c in columns:
@@ -560,6 +785,7 @@ def load_grid(
         "columns": columns,
         "sheets": sheets,
         "rows": rows,
+        "styles": styles_map,
         "totals": totals,
         "filtered_count": filtered_count,
         "total_count": total_count,
@@ -585,6 +811,47 @@ def update_cell(payload: CellUpdate):
     conn.commit()
     conn.close()
     return {"status": "saved"}
+
+
+@app.post("/api/update-styles")
+def update_styles(payload: StyleUpdateRequest):
+    """Persists custom box borders, background colors, text colors, and typography in .prow."""
+    db_path = get_db_path(payload.project_id)
+    if not os.path.exists(db_path):
+        raise HTTPException(status_code=404, detail="Project not found")
+
+    conn = sqlite3.connect(db_path)
+    conn.row_factory = sqlite3.Row
+    cur = conn.cursor()
+    ensure_aux_tables(cur)
+
+    for item in payload.items:
+        cur.execute("SELECT * FROM pr_styles WHERE row_id = ? AND col_name = ?", (item.row_id, item.column_name))
+        existing = cur.fetchone()
+        bg = item.bg_color if item.bg_color is not None else (existing["bg_color"] if existing else "")
+        tc = item.text_color if item.text_color is not None else (existing["text_color"] if existing else "")
+        bd = item.border_css if item.border_css is not None else (existing["border_css"] if existing else "")
+        bo = item.bold if item.bold is not None else (existing["bold"] if existing else 0)
+        it = item.italic if item.italic is not None else (existing["italic"] if existing else 0)
+        un = item.underline if item.underline is not None else (existing["underline"] if existing else 0)
+        al = item.align if item.align is not None else (existing["align"] if existing else "")
+
+        cur.execute("""
+            INSERT INTO pr_styles (row_id, col_name, bg_color, text_color, border_css, bold, italic, underline, align)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+            ON CONFLICT(row_id, col_name) DO UPDATE SET
+                bg_color=excluded.bg_color,
+                text_color=excluded.text_color,
+                border_css=excluded.border_css,
+                bold=excluded.bold,
+                italic=excluded.italic,
+                underline=excluded.underline,
+                align=excluded.align
+        """, (item.row_id, item.column_name, bg, tc, bd, bo, it, un, al))
+
+    conn.commit()
+    conn.close()
+    return {"status": "styles_saved", "count": len(payload.items)}
 
 
 @app.post("/api/batch-update")
@@ -617,7 +884,7 @@ def add_row(project_id: str, sheet: str = "Sheet1"):
     db_path = get_db_path(project_id)
     conn = sqlite3.connect(db_path)
     cur = conn.cursor()
-    ensure_sheets_table(cur)
+    ensure_aux_tables(cur)
     if not sheet or sheet == "ALL":
         cur.execute("SELECT sheet_name FROM pr_sheets ORDER BY sheet_idx LIMIT 1")
         row = cur.fetchone()
@@ -637,6 +904,7 @@ def delete_row(project_id: str, row_id: int):
     conn = sqlite3.connect(db_path)
     cur = conn.cursor()
     cur.execute("DELETE FROM pr_grid WHERE id = ?", (row_id,))
+    cur.execute("DELETE FROM pr_styles WHERE row_id = ?", (row_id,))
     conn.commit()
     conn.close()
     return {"status": "deleted"}
@@ -708,12 +976,11 @@ def apply_formula(payload: FormulaApplyRequest):
 
 @app.get("/api/export-xlsx/{project_id}")
 def export_xlsx(project_id: str):
-    """Exports every PulseRow sheet tab as its own separate Excel worksheet tab."""
     db_path = get_db_path(project_id)
     conn = sqlite3.connect(db_path)
     conn.row_factory = sqlite3.Row
     cur = conn.cursor()
-    ensure_sheets_table(cur)
+    ensure_aux_tables(cur)
 
     cur.execute("SELECT col_name FROM pr_meta ORDER BY col_idx")
     columns = [r["col_name"] for r in cur.fetchall()]
@@ -773,34 +1040,3 @@ def export_pptx(project_id: str):
     out_path = os.path.join(STORAGE_DIR, f"{project_id}_deck.pptx")
     prs.save(out_path)
     return FileResponse(out_path, filename=f"{project_id}_executive_deck.pptx")
-@app.get("/manifest.json")
-def get_manifest():
-    return {
-        "name": "PulseRow Operational Grid",
-        "short_name": "PulseRow",
-        "description": "High-Speed Operational Spreadsheet & Ledger Engine",
-        "start_url": "/",
-        "display": "standalone",
-        "background_color": "#ffffff",
-        "theme_color": "#107c41",
-        "icons": [
-            {
-                "src": "https://cdn-icons-png.flaticon.com/512/2965/2965327.png",
-                "sizes": "512x512",
-                "type": "image/png",
-                "purpose": "any maskable"
-            }
-        ]
-    }
-
-
-@app.get("/sw.js")
-def get_service_worker():
-    js_code = """
-    self.addEventListener('install', (e) => self.skipWaiting());
-    self.addEventListener('activate', (e) => e.waitUntil(clients.claim()));
-    self.addEventListener('fetch', (e) => {
-      e.respondWith(fetch(e.request).catch(() => caches.match(e.request)));
-    });
-    """
-    return HTMLResponse(content=js_code, media_type="application/javascript")

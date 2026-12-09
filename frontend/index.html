@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PulseRow — High-Speed Operational Grid</title>
+  <title>PulseRow — Desktop Operational Spreadsheet & Ledger Engine</title>
   <link rel="manifest" href="/manifest.json" />
   <meta name="theme-color" content="#107c41" />
   <style>
@@ -21,37 +21,270 @@
     }
 
     * { box-sizing: border-box; font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, sans-serif; }
-    body { margin: 0; background: var(--bg-app); color: var(--text-main); display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+    body { margin: 0; background: var(--bg-app); color: var(--text-main); height: 100vh; overflow: hidden; }
+    .hidden { display: none !important; }
 
-    /* Top Brand Bar */
-    .topbar {
-      background: var(--bg-surface);
-      padding: 8px 18px;
+    /* =====================================================================
+       1. WEB PORTAL VIEW (App Info + Windows/macOS Downloads + Pricing + Tutorial + Login)
+       ===================================================================== */
+    #webPortalView {
+      height: 100vh;
+      overflow-y: auto;
+      background: #f8fafc;
+      display: flex;
+      flex-direction: column;
+    }
+    .portal-nav {
+      background: #ffffff;
+      border-bottom: 1px solid #e2e8f0;
+      padding: 14px 36px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      border-bottom: 1px solid var(--border-light);
+      position: sticky;
+      top: 0;
+      z-index: 30;
     }
-    .brand { display: flex; align-items: center; gap: 10px; }
-    .brand-title { font-weight: 800; font-size: 16px; color: var(--excel-green); letter-spacing: 0.4px; }
-    .brand-badge {
-      background: #f1f5f9;
-      color: #334155;
-      border: 1px solid #cbd5e1;
-      font-size: 10px;
+    .portal-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 20px;
+      color: var(--excel-green);
+    }
+    .portal-nav-links { display: flex; gap: 18px; align-items: center; font-size: 13.5px; font-weight: 600; }
+    .portal-nav-links a { color: #334155; text-decoration: none; cursor: pointer; }
+    .portal-nav-links a:hover { color: var(--excel-green); }
+
+    .hero-section {
+      background: linear-gradient(135deg, #0b5c30 0%, #107c41 55%, #16a34a 100%);
+      color: #ffffff;
+      padding: 56px 36px;
+      text-align: center;
+    }
+    .hero-badge {
+      display: inline-block;
+      background: rgba(255,255,255,0.16);
+      padding: 5px 14px;
+      border-radius: 20px;
+      font-size: 12px;
       font-weight: 700;
-      padding: 2px 7px;
-      border-radius: 4px;
+      letter-spacing: 0.5px;
+      margin-bottom: 14px;
     }
-    .workspace-pill { font-size: 12px; color: var(--text-muted); font-weight: 500; }
-    .workspace-pill strong { color: var(--text-main); }
+    .hero-section h1 { font-size: 36px; margin: 0 0 12px; font-weight: 800; }
+    .hero-section p { font-size: 16px; max-width: 720px; margin: 0 auto 28px; color: #e2f5ea; line-height: 1.55; }
+
+    .desktop-download-box {
+      display: flex;
+      justify-content: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    .dl-btn {
+      background: #ffffff;
+      color: #0f172a;
+      border: none;
+      padding: 13px 24px;
+      border-radius: 8px;
+      font-size: 14.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.16);
+      transition: 0.15s;
+    }
+    .dl-btn:hover { transform: translateY(-2px); background: #f8fafc; }
+    .dl-btn.secondary {
+      background: rgba(15, 23, 42, 0.35);
+      color: #ffffff;
+      border: 1px solid rgba(255,255,255,0.45);
+    }
+    .dl-btn.secondary:hover { background: rgba(15, 23, 42, 0.5); }
+    .desktop-only-note {
+      font-size: 12px;
+      color: #bbf7d0;
+      margin-top: 8px;
+    }
+
+    .portal-container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 40px 24px;
+    }
+    .section-title {
+      text-align: center;
+      font-size: 24px;
+      font-weight: 800;
+      color: #0f172a;
+      margin: 0 0 8px;
+    }
+    .section-sub {
+      text-align: center;
+      font-size: 14px;
+      color: #64748b;
+      margin: 0 0 28px;
+    }
+
+    /* App Info Grid */
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 18px;
+      margin-bottom: 48px;
+    }
+    .info-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 20px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+    }
+    .info-card h4 { margin: 0 0 8px; color: var(--excel-green); font-size: 15.5px; }
+    .info-card p { margin: 0; font-size: 13px; color: #475569; line-height: 1.5; }
+
+    /* 4-Tier Subscription Grid */
+    .pricing-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 18px;
+      margin-bottom: 48px;
+    }
+    .plan-card {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+    }
+    .plan-card.popular {
+      border: 2px solid var(--excel-green);
+      box-shadow: 0 10px 25px rgba(16, 124, 65, 0.12);
+    }
+    .popular-tag {
+      position: absolute;
+      top: -11px;
+      right: 16px;
+      background: var(--excel-green);
+      color: #ffffff;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 12px;
+    }
+    .plan-name { font-size: 16px; font-weight: 800; color: #0f172a; }
+    .plan-price { font-size: 28px; font-weight: 800; color: var(--excel-green); margin: 10px 0 4px; }
+    .plan-price span { font-size: 13px; color: #64748b; font-weight: 500; }
+    .plan-usd { font-size: 12px; color: #64748b; margin-bottom: 14px; }
+    .plan-features { list-style: none; padding: 0; margin: 0 0 18px; font-size: 12.5px; color: #334155; }
+    .plan-features li { padding: 5px 0; border-bottom: 1px solid #f1f5f9; }
+
+    /* Tutorial Cards */
+    .tutorial-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 16px;
+    }
+    .tut-step {
+      background: #ffffff;
+      border-left: 4px solid var(--excel-green);
+      border-top: 1px solid #e2e8f0;
+      border-right: 1px solid #e2e8f0;
+      border-bottom: 1px solid #e2e8f0;
+      border-radius: 6px;
+      padding: 16px;
+    }
+    .tut-step strong { display: block; font-size: 14px; color: #0f172a; margin-bottom: 6px; }
+    .tut-step span { font-size: 12.5px; color: #475569; line-height: 1.45; display: block; }
+
+    /* =====================================================================
+       2. DESKTOP WORKSPACE VIEW (Multi-Workbook + Full Box/Color Styling)
+       ===================================================================== */
+    #desktopAppView {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* Multi-Workbook Simultaneous Tab Strip (Like Browser / Multi-File Excel) */
+    .workbook-switcher-bar {
+      background: #0f172a;
+      color: #cbd5e1;
+      padding: 5px 14px 0;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 12px;
+      overflow-x: auto;
+    }
+    .wb-tab {
+      background: #1e293b;
+      color: #94a3b8;
+      border: none;
+      border-radius: 6px 6px 0 0;
+      padding: 6px 14px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .wb-tab:hover { background: #334155; color: #ffffff; }
+    .wb-tab.active {
+      background: #ffffff;
+      color: var(--excel-green);
+      font-weight: 700;
+    }
+    .wb-close {
+      font-size: 11px;
+      opacity: 0.7;
+      padding: 0 3px;
+      border-radius: 3px;
+    }
+    .wb-close:hover { background: #ef4444; color: #ffffff; opacity: 1; }
+    .wb-add-btn {
+      background: transparent;
+      color: #38bdf8;
+      border: 1px dashed #475569;
+      border-radius: 5px;
+      padding: 3px 10px;
+      font-size: 12px;
+      cursor: pointer;
+      margin-bottom: 4px;
+    }
+    .wb-right-controls {
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding-bottom: 4px;
+    }
+    .user-chip {
+      background: #1e293b;
+      color: #e2e8f0;
+      padding: 3px 10px;
+      border-radius: 14px;
+      font-size: 11.5px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
 
     /* Excel Ribbon Tabs */
     .ribbon-tabs {
       background: var(--bg-surface);
       display: flex;
       gap: 4px;
-      padding: 4px 18px 0;
+      padding: 4px 16px 0;
       border-bottom: 1px solid var(--border-light);
       font-size: 13px;
       overflow-x: auto;
@@ -75,68 +308,71 @@
     /* Action Toolbar Panels */
     .toolbar-panel {
       background: #f9fafb;
-      padding: 8px 18px;
+      padding: 7px 16px;
       display: flex;
-      gap: 10px;
+      gap: 8px;
       flex-wrap: wrap;
       align-items: center;
       border-bottom: 1px solid var(--border-grid);
-      min-height: 46px;
+      min-height: 44px;
     }
     .tool-group {
       display: flex;
       align-items: center;
-      gap: 6px;
-      padding-right: 12px;
+      gap: 5px;
+      padding-right: 10px;
       border-right: 1px solid var(--border-grid);
     }
     .tool-group:last-child { border-right: none; }
 
-    input[type="file"] { font-size: 12px; max-width: 210px; }
-    input[type="text"], input[type="number"], select {
+    input[type="file"] { font-size: 12px; max-width: 200px; }
+    input[type="text"], input[type="number"], input[type="email"], input[type="password"], select {
       background: #ffffff;
       border: 1px solid #cbd5e1;
       color: var(--text-main);
-      padding: 5px 9px;
+      padding: 5px 8px;
       border-radius: 4px;
       font-size: 12.5px;
       outline: none;
     }
-    input[type="text"]:focus, input[type="number"]:focus, select:focus { border-color: var(--excel-green); }
+    input:focus, select:focus { border-color: var(--excel-green); }
 
     button {
       background: #ffffff;
       color: #1f2937;
       border: 1px solid #cbd5e1;
-      padding: 5px 11px;
+      padding: 5px 10px;
       border-radius: 4px;
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 600;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 5px;
+      gap: 4px;
       transition: 0.12s;
     }
     button:hover { background: #f1f5f9; }
-    button.primary {
-      background: var(--excel-green);
-      color: #ffffff;
-      border-color: var(--excel-green);
-    }
+    button.primary { background: var(--excel-green); color: #ffffff; border-color: var(--excel-green); }
     button.primary:hover { background: var(--excel-green-hover); }
-    button.active-toggle {
-      background: var(--excel-green-light);
-      color: var(--excel-green);
-      border-color: var(--excel-green);
-    }
+    button.active-toggle { background: var(--excel-green-light); color: var(--excel-green); border-color: var(--excel-green); }
     button.danger { color: #dc2626; border-color: #fecaca; }
     button.danger:hover { background: #fef2f2; }
 
-    /* Formula Bar + Clean Inline Finder */
+    /* Color Swatch Dots for Fast Box & Fill Styling */
+    .swatch-dot {
+      width: 18px;
+      height: 18px;
+      border-radius: 4px;
+      border: 1px solid #94a3b8;
+      cursor: pointer;
+      display: inline-block;
+    }
+    .swatch-dot:hover { transform: scale(1.15); }
+
+    /* Formula Bar + Simple Inline Finder */
     .formula-bar {
       background: var(--bg-surface);
-      padding: 5px 18px;
+      padding: 5px 16px;
       display: flex;
       align-items: center;
       gap: 8px;
@@ -163,15 +399,8 @@
       border-right: 1px solid var(--border-grid);
       font-size: 13px;
     }
-    .fx-input {
-      flex: 1;
-      border: none !important;
-      font-size: 13px !important;
-      padding: 3px 6px !important;
-      min-width: 110px;
-    }
+    .fx-input { flex: 1; border: none !important; font-size: 13px !important; padding: 3px 6px !important; min-width: 100px; }
 
-    /* Simple Inline Find Box */
     .inline-finder {
       display: flex;
       align-items: center;
@@ -181,38 +410,15 @@
       border-radius: 20px;
       padding: 2px 8px 2px 10px;
     }
-    .inline-finder:focus-within {
-      border-color: var(--excel-green);
-      background: #ffffff;
-    }
-    .inline-finder input {
-      border: none !important;
-      background: transparent !important;
-      padding: 3px 4px !important;
-      font-size: 12.5px !important;
-      width: 150px;
-    }
-    .find-count {
-      font-size: 11px;
-      color: #64748b;
-      font-weight: 600;
-      padding: 0 4px;
-    }
-    .finder-btn {
-      border: none;
-      background: transparent;
-      padding: 2px 6px;
-      font-size: 12px;
-      color: #334155;
-      border-radius: 12px;
-    }
-    .finder-btn:hover { background: #e2e8f0; }
+    .inline-finder:focus-within { border-color: var(--excel-green); background: #ffffff; }
+    .inline-finder input { border: none !important; background: transparent !important; padding: 3px 4px !important; font-size: 12px !important; width: 145px; }
+    .find-count { font-size: 11px; color: #64748b; font-weight: 600; padding: 0 4px; }
+    .finder-btn { border: none; background: transparent; padding: 2px 6px; font-size: 12px; color: #334155; border-radius: 12px; }
 
-    /* KPI Summary Cards */
     .kpi-strip {
       display: flex;
       gap: 10px;
-      padding: 8px 18px;
+      padding: 8px 16px;
       background: #f8fafc;
       border-bottom: 1px solid var(--border-grid);
       overflow-x: auto;
@@ -223,31 +429,19 @@
       border-radius: 6px;
       padding: 6px 14px;
       min-width: 150px;
-      box-shadow: 0 1px 2px rgba(0,0,0,0.03);
     }
     .kpi-card span { display: block; font-size: 11px; color: var(--text-muted); margin-bottom: 2px; }
     .kpi-card strong { font-size: 15px; color: var(--text-main); font-weight: 700; }
 
     /* Main Excel Spreadsheet Canvas */
-    .sheet-area {
-      flex: 1;
-      overflow: auto;
-      background: #ffffff;
-      position: relative;
-    }
-    table.excel-grid {
-      border-collapse: collapse;
-      table-layout: fixed;
-      width: max-content;
-      font-size: 13px;
-    }
+    .sheet-area { flex: 1; overflow: auto; background: #ffffff; position: relative; }
+    table.excel-grid { border-collapse: collapse; table-layout: fixed; width: max-content; font-size: 13px; }
     table.excel-grid th, table.excel-grid td {
       border: 1px solid #d1d5db;
       padding: 5px 8px;
       vertical-align: top;
       overflow: hidden;
     }
-
     table.excel-grid.wrap-enabled td.data-cell {
       white-space: pre-wrap;
       word-wrap: break-word;
@@ -255,10 +449,7 @@
       word-break: break-word;
       line-height: 1.38;
     }
-    table.excel-grid:not(.wrap-enabled) td.data-cell {
-      white-space: nowrap;
-      text-overflow: ellipsis;
-    }
+    table.excel-grid:not(.wrap-enabled) td.data-cell { white-space: nowrap; text-overflow: ellipsis; }
 
     table.excel-grid thead th {
       background: #f1f5f9;
@@ -275,23 +466,39 @@
       cursor: pointer;
     }
     table.excel-grid thead th:hover { background: #e2e8f0; }
-    table.excel-grid thead th.col-selected {
-      background: var(--excel-green) !important;
-      color: #ffffff !important;
-    }
+    table.excel-grid thead th.col-selected { background: var(--excel-green) !important; color: #ffffff !important; }
 
-    .col-resizer {
-      position: absolute;
-      top: 0;
-      right: 0;
-      width: 6px;
-      height: 100%;
-      cursor: col-resize;
-      user-select: none;
-    }
+    .col-resizer { position: absolute; top: 0; right: 0; width: 6px; height: 100%; cursor: col-resize; user-select: none; }
     .col-resizer:hover, .col-resizer.resizing { background: var(--excel-green); }
 
-    td.row-num, th.corner-cell {
+    /* Excel Top-Left Select-All Corner Icon */
+    th.corner-cell {
+      background: #e2e8f0;
+      width: 56px !important;
+      min-width: 56px !important;
+      max-width: 56px !important;
+      position: sticky;
+      left: 0;
+      top: 0;
+      z-index: 5 !important;
+      cursor: pointer;
+      padding: 0 !important;
+    }
+    th.corner-cell:hover { background: #cbd5e1; }
+    th.corner-cell.all-selected { background: var(--excel-green) !important; }
+    .select-all-triangle {
+      width: 0;
+      height: 0;
+      border-style: solid;
+      border-width: 0 0 14px 14px;
+      border-color: transparent transparent #64748b transparent;
+      margin: 8px 6px 2px auto;
+    }
+    th.corner-cell.all-selected .select-all-triangle {
+      border-color: transparent transparent #ffffff transparent;
+    }
+
+    td.row-num {
       background: #f1f5f9;
       color: #64748b;
       text-align: center !important;
@@ -307,35 +514,14 @@
       cursor: pointer;
     }
     td.row-num:hover { background: #e2e8f0; }
-    td.row-num.row-selected {
-      background: var(--excel-green) !important;
-      color: #ffffff !important;
-      font-weight: 700;
-    }
-    th.corner-cell { z-index: 4; }
+    td.row-num.row-selected { background: var(--excel-green) !important; color: #ffffff !important; font-weight: 700; }
 
-    td.col-range-selected {
-      background: var(--excel-select-bg) !important;
-      border-top: 1px solid #9ca3af !important;
-      border-bottom: 1px solid #9ca3af !important;
-      border-left: 2px solid var(--excel-green) !important;
-      border-right: 2px solid var(--excel-green) !important;
-    }
-    td.row-range-selected {
-      background: var(--excel-select-bg) !important;
-      border-left: 1px solid #9ca3af !important;
-      border-right: 1px solid #9ca3af !important;
-      border-top: 2px solid var(--excel-green) !important;
-      border-bottom: 2px solid var(--excel-green) !important;
-    }
+    td.col-range-selected { background-color: var(--excel-select-bg) !important; }
+    td.row-range-selected { background-color: var(--excel-select-bg) !important; }
+    td.all-grid-selected { background-color: #e6f4ea !important; }
 
-    td.find-match { background: #fef08a !important; }
-    td.find-active {
-      background: #fde047 !important;
-      outline: 2px solid #ca8a04 !important;
-      outline-offset: -2px;
-      font-weight: 700;
-    }
+    td.find-match { background-color: #fef08a !important; }
+    td.find-active { background-color: #fde047 !important; outline: 2px solid #ca8a04 !important; outline-offset: -2px; font-weight: 700; }
 
     table.excel-grid tfoot td {
       position: sticky;
@@ -343,50 +529,25 @@
       z-index: 3;
       background: #f8fafc;
       border-top: 2px solid var(--excel-green);
-      border-bottom: 1px solid #cbd5e1;
       font-weight: 700;
-      color: #0f172a;
       height: 31px;
       vertical-align: middle;
     }
-    table.excel-grid tfoot td.total-label {
-      background: #e6f4ea;
-      color: var(--excel-green);
-      text-align: center;
-      left: 0;
-      z-index: 4;
-      font-size: 11.5px;
-    }
-    table.excel-grid tfoot td.total-val {
-      text-align: right;
-      font-variant-numeric: tabular-nums;
-      color: var(--excel-green);
-    }
+    table.excel-grid tfoot td.total-label { background: #e6f4ea; color: var(--excel-green); text-align: center; left: 0; z-index: 4; font-size: 11.5px; }
+    table.excel-grid tfoot td.total-val { text-align: right; font-variant-numeric: tabular-nums; color: var(--excel-green); }
 
-    .row-resizer {
-      position: absolute;
-      left: 0;
-      bottom: 0;
-      width: 100%;
-      height: 5px;
-      cursor: row-resize;
-      user-select: none;
-    }
+    .row-resizer { position: absolute; left: 0; bottom: 0; width: 100%; height: 5px; cursor: row-resize; user-select: none; }
     .row-resizer:hover, .row-resizer.resizing { background: var(--excel-green); }
 
     td.num-cell { text-align: right; font-variant-numeric: tabular-nums; }
     td[contenteditable="true"] { cursor: cell; }
-    td[contenteditable="true"]:focus {
-      outline: 2px solid var(--excel-green);
-      outline-offset: -2px;
-      background: var(--excel-green-light);
-    }
+    td[contenteditable="true"]:focus { outline: 2px solid var(--excel-green); outline-offset: -2px; }
 
     /* Bottom Sheet Tabs Bar */
     .sheet-tabs-bar {
       background: #f1f5f9;
       border-top: 1px solid var(--border-grid);
-      padding: 0 18px;
+      padding: 0 16px;
       display: flex;
       align-items: center;
       gap: 4px;
@@ -404,7 +565,6 @@
       height: 100%;
       white-space: nowrap;
     }
-    .sheet-tab:hover { background: #e2e8f0; }
     .sheet-tab.active {
       background: #ffffff;
       color: var(--excel-green);
@@ -413,214 +573,531 @@
       border-left: 1px solid var(--border-grid);
       border-right: 1px solid var(--border-grid);
     }
-    .add-sheet-btn {
-      font-size: 16px;
-      font-weight: 700;
-      color: var(--excel-green);
-      padding: 2px 11px;
-      border-radius: 4px;
-    }
-    .sheet-actions {
-      margin-left: auto;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .sheet-mini-btn {
-      padding: 2px 8px;
-      font-size: 11px;
-      background: #ffffff;
-      border: 1px solid #cbd5e1;
-      border-radius: 4px;
-      color: #334155;
-      white-space: nowrap;
-    }
+    .add-sheet-btn { font-size: 16px; font-weight: 700; color: var(--excel-green); padding: 2px 11px; }
+    .sheet-actions { margin-left: auto; display: flex; align-items: center; gap: 6px; }
+    .sheet-mini-btn { padding: 2px 8px; font-size: 11px; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 4px; color: #334155; }
 
     .statusbar {
       background: #ffffff;
       border-top: 1px solid var(--border-light);
-      padding: 4px 18px;
+      padding: 4px 16px;
       display: flex;
       justify-content: space-between;
       font-size: 11.5px;
       color: #4b5563;
     }
 
+    /* Modals */
     .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.48);
-      display: flex; align-items: center; justify-content: center; z-index: 50;
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55);
+      display: flex; align-items: center; justify-content: center; z-index: 60;
     }
     .modal-card {
-      background: #ffffff; border-radius: 8px; padding: 20px; width: 450px; max-width: 92vw;
-      box-shadow: 0 12px 28px rgba(0,0,0,0.18); border: 1px solid #cbd5e1;
+      background: #ffffff; border-radius: 10px; padding: 22px; width: 440px; max-width: 94vw;
+      box-shadow: 0 16px 36px rgba(0,0,0,0.22); border: 1px solid #cbd5e1;
+      max-height: 90vh; overflow-y: auto;
     }
-    .modal-card.wide { width: 820px; }
-    .modal-card h3 { margin: 0 0 10px; color: var(--excel-green); font-size: 16px; }
+    .modal-card.wide { width: 860px; }
+    .modal-card h3 { margin: 0 0 12px; color: var(--excel-green); font-size: 17px; }
     .modal-field { margin-bottom: 12px; }
     .modal-field label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 4px; color: #374151; }
     .modal-field input { width: 100%; }
 
-    .hidden { display: none !important; }
+    .google-btn {
+      width: 100%;
+      justify-content: center;
+      padding: 9px 14px;
+      font-size: 13.5px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #0f172a;
+      margin-bottom: 12px;
+    }
+    .google-btn:hover { background: #f8fafc; }
+    .divider-text {
+      text-align: center;
+      font-size: 11.5px;
+      color: #94a3b8;
+      margin: 10px 0;
+    }
   </style>
 </head>
 <body>
 
-  <!-- TOP BRAND HEADER -->
-  <div class="topbar">
-    <div class="brand">
-      <span class="brand-title">PULSEROW</span>
-      <span class="brand-badge">.PROW CLOUD ENGINE</span>
+  <!-- =====================================================================
+       1. WEB PORTAL (App Info + Windows/macOS Desktop Download + Plans + Tutorial + Login)
+       ===================================================================== -->
+  <div id="webPortalView">
+    <nav class="portal-nav">
+      <div class="portal-brand">
+        <span>PULSEROW</span>
+        <span style="font-size:11px; background:#e6f4ea; color:#107c41; padding:2px 8px; border-radius:4px;">DESKTOP EDITION v2.4</span>
+      </div>
+      <div class="portal-nav-links">
+        <a onclick="document.getElementById('aboutSection').scrollIntoView({behavior:'smooth'})">About App</a>
+        <a onclick="document.getElementById('pricingSection').scrollIntoView({behavior:'smooth'})">Pricing Plans</a>
+        <a onclick="document.getElementById('tutorialSection').scrollIntoView({behavior:'smooth'})">Tutorial</a>
+        <button id="portalAuthBtn" class="primary" onclick="openAuthModal()">Sign In / Create Account</button>
+        <button id="portalLaunchBtn" class="hidden" onclick="enterDesktopWorkspace()">Open Desktop Workspace →</button>
+      </div>
+    </nav>
+
+    <div class="hero-section">
+      <div class="hero-badge">NATIVE WINDOWS & MACOS DESKTOP ENGINE &bull; .PROW FORMAT</div>
+      <h1>High-Speed Operational Spreadsheets Without Browser Lag</h1>
+      <p>
+        Built for wholesale mandis, enterprise ledgers, and 100,000+ row datasets. Work across multiple independent workbooks simultaneously, style custom color-coded boxes, and run instant SQL-backed formulas.
+      </p>
+
+      <div class="desktop-download-box">
+        <button class="dl-btn" onclick="downloadDesktop('windows')">
+          <span>🪟</span> Download for Windows (64-bit)
+        </button>
+        <button class="dl-btn secondary" onclick="downloadDesktop('mac')">
+          <span></span> Download for macOS (Universal)
+        </button>
+      </div>
+      <div class="desktop-only-note">
+        * PulseRow Desktop App is exclusively engineered for Windows 10/11 and macOS workstations. Sign in to sync your license &amp; launch your workspace.
+      </div>
     </div>
-    <div class="workspace-pill" id="workspacePill">
-      Workspace: <strong>book1.prow</strong> &bull; <span style="color:#107c41;">Connecting...</span>
+
+    <div class="portal-container">
+      <!-- ABOUT THE APP -->
+      <div id="aboutSection">
+        <h2 class="section-title">About PulseRow Desktop</h2>
+        <p class="section-sub">Engineered to outperform traditional spreadsheets on large operational datasets.</p>
+        <div class="info-grid">
+          <div class="info-card">
+            <h4>⚡ Sub-Second 100K+ Row Engine</h4>
+            <p>Powered by a Rust-compiled Calamine parser and SQLite WAL storage (<code>.prow</code>), importing 100,000+ Excel rows takes under 1 second.</p>
+          </div>
+          <div class="info-card">
+            <h4>🗂 Multi-Workbook Workspace</h4>
+            <p>Open and switch between multiple separate <code>.prow</code> files simultaneously at the top of your screen—never lose context between ledgers.</p>
+          </div>
+          <div class="info-card">
+            <h4>🎨 Custom Color Boxes &amp; Formatting</h4>
+            <p>Draw thick or dashed color-coded boxes around any cell, row, or column, customize fill &amp; font colors, and save styles permanently.</p>
+          </div>
+          <div class="info-card">
+            <h4>📊 One-Click Excel &amp; PPTX Exports</h4>
+            <p>Export clean multi-sheet <code>.xlsx</code> workbooks or auto-generated executive <code>.pptx</code> summary decks with live ledger totals.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4 SUBSCRIPTION PLANS (CURRENT MARKET PRICING) -->
+      <div id="pricingSection">
+        <h2 class="section-title">Subscription Plans</h2>
+        <p class="section-sub">Transparent desktop &amp; cloud-sync pricing for individuals, traders, and enterprises.</p>
+        <div class="pricing-grid">
+          <div class="plan-card">
+            <div>
+              <div class="plan-name">Starter</div>
+              <div class="plan-price">₹0 <span>/ month</span></div>
+              <div class="plan-usd">$0 USD &bull; Forever Free</div>
+              <ul class="plan-features">
+                <li>✓ Windows &amp; macOS Desktop App</li>
+                <li>✓ Up to 2 open workbooks at a time</li>
+                <li>✓ Up to 10,000 rows per <code>.prow</code> file</li>
+                <li>✓ Basic cell colors &amp; Excel export</li>
+              </ul>
+            </div>
+            <button onclick="selectPlan('Starter (Free)')">Start Free</button>
+          </div>
+
+          <div class="plan-card popular">
+            <div class="popular-tag">MOST POPULAR</div>
+            <div>
+              <div class="plan-name">Pro Trader</div>
+              <div class="plan-price">₹499 <span>/ month</span></div>
+              <div class="plan-usd">$6 USD &bull; Billed monthly</div>
+              <ul class="plan-features">
+                <li>✓ Unlimited rows (100,000+ Rust engine)</li>
+                <li>✓ Unlimited simultaneous workbooks</li>
+                <li>✓ Full Custom Color Boxes &amp; Borders</li>
+                <li>✓ Bulk Column Formulas &amp; Finder</li>
+              </ul>
+            </div>
+            <button class="primary" onclick="selectPlan('Pro Trader (₹499/mo)')">Choose Pro</button>
+          </div>
+
+          <div class="plan-card">
+            <div>
+              <div class="plan-name">Business</div>
+              <div class="plan-price">₹1,499 <span>/ month</span></div>
+              <div class="plan-usd">$18 USD &bull; Up to 5 seats</div>
+              <ul class="plan-features">
+                <li>✓ Everything in Pro Trader</li>
+                <li>✓ Automated Cloud Backup &amp; Sync</li>
+                <li>✓ One-Click Executive <code>.PPTX</code> Decks</li>
+                <li>✓ Multi-Sheet <code>.XLSX</code> Workbook Export</li>
+              </ul>
+            </div>
+            <button onclick="selectPlan('Business (₹1,499/mo)')">Choose Business</button>
+          </div>
+
+          <div class="plan-card">
+            <div>
+              <div class="plan-name">Enterprise</div>
+              <div class="plan-price">₹3,999 <span>/ month</span></div>
+              <div class="plan-usd">$49 USD &bull; Unlimited seats</div>
+              <ul class="plan-features">
+                <li>✓ Dedicated Private Cloud Server</li>
+                <li>✓ Custom ERP / Tally / API Webhooks</li>
+                <li>✓ Role-Based Access &amp; Audit History</li>
+                <li>✓ 24/7 Priority Onboarding Support</li>
+              </ul>
+            </div>
+            <button onclick="selectPlan('Enterprise (₹3,999/mo)')">Choose Enterprise</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- APP TUTORIAL -->
+      <div id="tutorialSection">
+        <h2 class="section-title">Quick-Start App Tutorial</h2>
+        <p class="section-sub">Master PulseRow's desktop tools in 60 seconds.</p>
+        <div class="tutorial-grid">
+          <div class="tut-step">
+            <strong>1. Work Across Multiple Files Simultaneously</strong>
+            <span>Use the dark top bar to click <b>+ Open / New Workbook</b>. Each <code>.prow</code> file stays open in its own tab so you can switch back and forth instantly.</span>
+          </div>
+          <div class="tut-step">
+            <strong>2. Select Entire Grid, Column, or Row</strong>
+            <span>Click the top-left corner triangle (<b>◢</b>) to select the full grid, click any column letter (<b>A, B...</b>) for a column, or click a row number (<b>1, 2...</b>) for a row.</span>
+          </div>
+          <div class="tut-step">
+            <strong>3. Draw Colored Boxes &amp; Custom Cell Styles</strong>
+            <span>Select any cell, row, column, or the full grid, then pick a <b>Box Border Style</b>, <b>Box Border Color</b>, <b>Fill Color</b>, or <b>Text Color</b> in the Home ribbon.</span>
+          </div>
+          <div class="tut-step">
+            <strong>4. Copy &amp; Paste Multi-Row Blocks</strong>
+            <span>Select any column or row, press <b>Ctrl + C</b>, click any destination cell, and press <b>Ctrl + V</b> to paste across separate rows automatically.</span>
+          </div>
+          <div class="tut-step">
+            <strong>5. Instant Inline Finder &amp; On-Demand Totals</strong>
+            <span>Press <b>Ctrl + F</b> (or use the pill on the right of the formula bar) to jump to any place or product. Toggle <b>Σ Show Totals</b> whenever you want bottom sums.</span>
+          </div>
+          <div class="tut-step">
+            <strong>6. Import 100K+ Excel Rows in Under 1 Second</strong>
+            <span>Open <b>Import &amp; Convert</b>, inspect your header row, and convert multi-sheet <code>.xlsx</code> files into native <code>.prow</code> databases.</span>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 
-  <!-- INTERACTIVE RIBBON TABS -->
-  <div class="ribbon-tabs">
-    <div class="ribbon-tab" data-tab="file" onclick="switchRibbon('file')">File</div>
-    <div class="ribbon-tab active" data-tab="home" onclick="switchRibbon('home')">Home</div>
-    <div class="ribbon-tab" data-tab="import" onclick="switchRibbon('import')">Import & Convert</div>
-    <div class="ribbon-tab" data-tab="datatools" onclick="switchRibbon('datatools')">Data Tools</div>
-    <div class="ribbon-tab" data-tab="formulas" onclick="switchRibbon('formulas')">Formulas</div>
-    <div class="ribbon-tab" data-tab="view" onclick="switchRibbon('view')">View</div>
-    <div class="ribbon-tab" data-tab="exports" onclick="switchRibbon('exports')">Exports</div>
+  <!-- =====================================================================
+       2. DESKTOP WORKSPACE VIEW
+       ===================================================================== -->
+  <div id="desktopAppView" class="hidden">
+
+    <!-- SIMULTANEOUS MULTI-WORKBOOK SWITCHER BAR -->
+    <div class="workbook-switcher-bar" id="workbookTabsBar">
+      <!-- Populated dynamically with open .prow workbooks -->
+    </div>
+
+    <!-- INTERACTIVE RIBBON TABS -->
+    <div class="ribbon-tabs">
+      <div class="ribbon-tab" data-tab="file" onclick="switchRibbon('file')">File</div>
+      <div class="ribbon-tab active" data-tab="home" onclick="switchRibbon('home')">Home &amp; Box Styles</div>
+      <div class="ribbon-tab" data-tab="import" onclick="switchRibbon('import')">Import &amp; Convert</div>
+      <div class="ribbon-tab" data-tab="datatools" onclick="switchRibbon('datatools')">Data Tools</div>
+      <div class="ribbon-tab" data-tab="formulas" onclick="switchRibbon('formulas')">Formulas</div>
+      <div class="ribbon-tab" data-tab="exports" onclick="switchRibbon('exports')">Exports</div>
+      <div class="ribbon-tab" onclick="openTutorialModal()">📖 Tutorial</div>
+      <div class="ribbon-tab" onclick="openPricingModal()">💎 Plans</div>
+    </div>
+
+    <!-- RIBBON PANELS -->
+    <div class="toolbar-panel hidden" id="ribbon-file">
+      <div class="tool-group">
+        <button class="primary" onclick="openNewFileModal()">📄 + New Workbook Tab</button>
+        <button onclick="openSaveAsModal()">💾 Save Copy As (.prow)</button>
+      </div>
+      <div class="tool-group">
+        <label style="font-size:12px; font-weight:600;">Open Existing .prow in New Tab:</label>
+        <select id="savedWorkspacesSelect" onchange="openSelectedWorkspaceInTab()">
+          <option value="">-- Select Workspace --</option>
+        </select>
+        <button onclick="refreshWorkspaces()">↻</button>
+      </div>
+      <div class="tool-group">
+        <button onclick="showWebPortal()">🌐 Web Portal &amp; Desktop Downloads</button>
+      </div>
+    </div>
+
+    <!-- HOME & FULL BOX/COLOR EDITING RIBBON -->
+    <div class="toolbar-panel" id="ribbon-home">
+      <div class="tool-group">
+        <button class="primary" onclick="addNewRow()">+ Row</button>
+        <button class="danger" onclick="deleteSelectedRow()">🗑 Del Row</button>
+        <button onclick="openAddSheetModal()">📑 + Sheet</button>
+      </div>
+
+      <div class="tool-group">
+        <button onclick="copyCurrentSelection()" title="Ctrl+C">📋 Copy</button>
+        <button onclick="pasteFromClipboardButton()" title="Ctrl+V">📥 Paste</button>
+      </div>
+
+      <!-- CUSTOM BOX BORDER & COLOR INDICATION CONTROLS -->
+      <div class="tool-group" title="Create boxes with different color indications on selected cell, row, column, or full grid">
+        <span style="font-size:11.5px; font-weight:700; color:#334155;">Box:</span>
+        <select id="boxStyleSelect" style="padding:4px 6px;">
+          <option value="2px solid">Thick Box</option>
+          <option value="1px solid">Thin Box</option>
+          <option value="2px dashed">Dashed Box</option>
+          <option value="3px double">Double Box</option>
+          <option value="none">Clear Box</option>
+        </select>
+        <input type="color" id="boxColorPicker" value="#107c41" title="Box Border Color" style="width:28px; height:26px; padding:1px; border:1px solid #cbd5e1; cursor:pointer;" />
+        <button onclick="applyBoxBorder()">⬜ Apply Box</button>
+        <span class="swatch-dot" style="background:#107c41;" onclick="quickBoxColor('#107c41')" title="Green Box"></span>
+        <span class="swatch-dot" style="background:#dc2626;" onclick="quickBoxColor('#dc2626')" title="Red Alert Box"></span>
+        <span class="swatch-dot" style="background:#2563eb;" onclick="quickBoxColor('#2563eb')" title="Blue Info Box"></span>
+        <span class="swatch-dot" style="background:#d97706;" onclick="quickBoxColor('#d97706')" title="Amber Warning Box"></span>
+      </div>
+
+      <!-- FILL & TEXT COLOR CONTROLS -->
+      <div class="tool-group">
+        <span style="font-size:11.5px; font-weight:700; color:#334155;">Fill:</span>
+        <input type="color" id="fillColorPicker" value="#fef08a" title="Cell Background Fill Color" style="width:28px; height:26px; padding:1px; border:1px solid #cbd5e1; cursor:pointer;" />
+        <button onclick="applyFillColor()">🎨 Fill</button>
+        <button onclick="clearCellFormatting()" title="Reset colors & box borders">🧹 Clear Style</button>
+      </div>
+
+      <!-- TYPOGRAPHY & ALIGNMENT -->
+      <div class="tool-group">
+        <button onclick="toggleStyleFlag('bold')" title="Bold"><strong>B</strong></button>
+        <button onclick="toggleStyleFlag('italic')" title="Italic"><em>I</em></button>
+        <button onclick="toggleStyleFlag('underline')" title="Underline"><u>U</u></button>
+        <input type="color" id="textColorPicker" value="#dc2626" onchange="applyTextColor()" title="Text Color" style="width:26px; height:25px; padding:1px; border:1px solid #cbd5e1; cursor:pointer;" />
+        <button onclick="setCellAlign('left')" title="Align Left">⫷</button>
+        <button onclick="setCellAlign('center')" title="Align Center">⫸</button>
+        <button onclick="setCellAlign('right')" title="Align Right">⫹</button>
+      </div>
+
+      <div class="tool-group">
+        <button id="toggleTotalsBtn" onclick="toggleTotalsMode()">Σ Totals: OFF</button>
+        <button id="wrapTextBtn" class="active-toggle" onclick="toggleWrapText()">↩ Wrap</button>
+        <input type="text" id="newColNameInput" placeholder="New col..." style="width:95px;" />
+        <button onclick="addNewColumn()">+ Col</button>
+      </div>
+    </div>
+
+    <div class="toolbar-panel hidden" id="ribbon-import">
+      <div class="tool-group">
+        <input type="file" id="excelFile" accept=".xlsx" />
+        <button class="primary" onclick="previewExcel()">Step 1: Inspect &amp; Import Excel</button>
+      </div>
+    </div>
+
+    <div class="toolbar-panel hidden" id="ribbon-datatools">
+      <div class="tool-group">
+        <input type="text" id="searchInput" placeholder="Filter all rows in database..." onkeyup="loadGrid()" style="width:200px;" />
+        <button onclick="document.getElementById('searchInput').value=''; loadGrid();">Show All</button>
+      </div>
+      <div class="tool-group">
+        <label style="font-size:12px;">Sort Column:</label>
+        <select id="sortColSelect"></select>
+        <button onclick="applySort('ASC')">↑ A–Z / Low–High</button>
+        <button onclick="applySort('DESC')">↓ Z–A / High–Low</button>
+      </div>
+    </div>
+
+    <div class="toolbar-panel hidden" id="ribbon-formulas">
+      <div class="tool-group">
+        <button onclick="toggleTotalsMode()">Σ Show / Hide Bottom Totals</button>
+      </div>
+      <div class="tool-group">
+        <label style="font-size:12px; font-weight:600;">Set Column:</label>
+        <select id="formulaTargetCol"></select>
+        <span style="font-weight:bold;">=</span>
+        <select id="formulaColA"></select>
+        <select id="formulaOperator">
+          <option value="*">× (Multiply)</option>
+          <option value="+">+ (Add)</option>
+          <option value="-">− (Subtract)</option>
+          <option value="/">÷ (Divide)</option>
+          <option value="pct">% (Percentage of)</option>
+        </select>
+        <input type="text" id="formulaOperandB" placeholder="Number or Col Name" style="width:155px;" />
+        <button class="primary" onclick="runColumnFormula()">⚡ Apply to All Rows</button>
+      </div>
+    </div>
+
+    <div class="toolbar-panel hidden" id="ribbon-exports">
+      <div class="tool-group">
+        <button class="primary" onclick="exportFile('xlsx')">⬇ Download Clean .XLSX (All Sheets)</button>
+        <button onclick="exportFile('pptx')">📊 Generate Executive .PPTX Deck</button>
+      </div>
+    </div>
+
+    <!-- FORMULA BAR + INLINE FINDER -->
+    <div class="formula-bar">
+      <div class="cell-ref" id="activeCellRef">A1</div>
+      <div class="fx-label">fx</div>
+      <input type="text" class="fx-input" id="formulaInput" placeholder="Cell value..." onchange="commitFormulaBar()" />
+
+      <div class="inline-finder" title="Find place, product, or value (Ctrl+F)">
+        <span style="font-size:12px; color:#64748b;">🔍</span>
+        <input type="text" id="findInput" placeholder="Find in sheet..." oninput="runFindInGrid()" onkeydown="handleFindKey(event)" />
+        <span class="find-count hidden" id="findCountLabel">0/0</span>
+        <button class="finder-btn hidden" id="findPrevBtn" onclick="stepFind(-1)">↑</button>
+        <button class="finder-btn hidden" id="findNextBtn" onclick="stepFind(1)">↓</button>
+        <button class="finder-btn hidden" id="findClearBtn" onclick="clearFind()">✕</button>
+      </div>
+    </div>
+
+    <div id="kpiStrip" class="kpi-strip hidden"></div>
+
+    <!-- MAIN EXCEL SPREADSHEET GRID -->
+    <div class="sheet-area" id="sheetArea">
+      <table class="excel-grid wrap-enabled" id="mainGrid"></table>
+    </div>
+
+    <!-- BOTTOM SHEET TABS -->
+    <div class="sheet-tabs-bar" id="sheetTabsBar"></div>
+
+    <!-- BOTTOM STATUS BAR -->
+    <div class="statusbar">
+      <div id="statusLeft">Ready</div>
+      <div id="statusRight">Desktop Engine Active</div>
+    </div>
   </div>
 
-  <!-- RIBBON PANELS -->
-  <div class="toolbar-panel hidden" id="ribbon-file">
-    <div class="tool-group">
-      <button class="primary" onclick="openNewFileModal()">📄 + New Blank Grid</button>
-      <button onclick="openSaveAsModal()">💾 Save As (.prow)</button>
-    </div>
-    <div class="tool-group">
-      <label style="font-size:12px; font-weight:600;">Open Saved .prow:</label>
-      <select id="savedWorkspacesSelect" onchange="openSelectedWorkspace()">
-        <option value="">-- Select Workspace --</option>
-      </select>
-      <button onclick="refreshWorkspaces()">↻ Refresh</button>
-    </div>
-    <div class="tool-group">
-      <button onclick="switchRibbon('import')">📥 Import Excel (.xlsx)</button>
+  <!-- =====================================================================
+       MODALS (LOGIN / GMAIL AUTH, PRICING, TUTORIAL, NEW WORKBOOK, NEW SHEET, IMPORT)
+       ===================================================================== -->
+
+  <!-- AUTH MODAL (LOGIN WITH GMAIL OR CREATE ACCOUNT) -->
+  <div id="authModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <h3 id="authModalTitle">Sign In to PulseRow Desktop</h3>
+      <button class="google-btn" onclick="openGmailLoginBox()">
+        <span style="font-weight:900; color:#ea4335;">G</span> Continue with Gmail
+      </button>
+
+      <div id="gmailQuickBox" class="hidden" style="background:#f8fafc; padding:12px; border-radius:6px; border:1px solid #cbd5e1; margin-bottom:12px;">
+        <div class="modal-field">
+          <label>Enter Your Gmail Address</label>
+          <input type="email" id="gmailAddressInput" placeholder="you@gmail.com" />
+        </div>
+        <button class="primary" style="width:100%; justify-content:center;" onclick="submitGmailAuth()">Continue with Gmail →</button>
+      </div>
+
+      <div class="divider-text">— OR USE EMAIL &amp; PASSWORD —</div>
+
+      <div id="registerNameField" class="modal-field hidden">
+        <label>Full Name</label>
+        <input type="text" id="authNameInput" placeholder="e.g. Anji Medi" />
+      </div>
+      <div class="modal-field">
+        <label>Email Address</label>
+        <input type="email" id="authEmailInput" placeholder="name@company.com" />
+      </div>
+      <div class="modal-field">
+        <label>Password</label>
+        <input type="password" id="authPasswordInput" placeholder="••••••••" />
+      </div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-top:14px;">
+        <a style="font-size:12px; color:#107c41; font-weight:600; cursor:pointer;" onclick="toggleAuthMode()" id="authSwitchLink">
+          Need an account? Create Account
+        </a>
+        <div style="display:flex; gap:8px;">
+          <button onclick="closeAuthModal()">Cancel</button>
+          <button class="primary" onclick="submitEmailAuth()" id="authSubmitBtn">Sign In</button>
+        </div>
+      </div>
     </div>
   </div>
 
-  <div class="toolbar-panel" id="ribbon-home">
-    <div class="tool-group">
-      <button class="primary" onclick="addNewRow()">+ Add Row</button>
-      <button class="danger" onclick="deleteSelectedRow()">🗑 Delete Row</button>
-    </div>
-    <div class="tool-group">
-      <button onclick="openAddSheetModal()">📑 + New Sheet</button>
-    </div>
-    <div class="tool-group">
-      <button onclick="copyCurrentSelection()">📋 Copy</button>
-      <button onclick="pasteFromClipboardButton()">📥 Paste</button>
-    </div>
-    <div class="tool-group">
-      <button id="toggleTotalsBtn" onclick="toggleTotalsMode()">Σ Show Totals: OFF</button>
-    </div>
-    <div class="tool-group">
-      <input type="text" id="newColNameInput" placeholder="New column..." style="width:120px;" />
-      <button onclick="addNewColumn()">+ Add Col</button>
-    </div>
-    <div class="tool-group">
-      <button id="wrapTextBtn" class="active-toggle" onclick="toggleWrapText()">↩ Wrap: ON</button>
-      <button onclick="resetGridSizes()">↔↕ Reset</button>
-    </div>
-  </div>
-
-  <div class="toolbar-panel hidden" id="ribbon-import">
-    <div class="tool-group">
-      <input type="file" id="excelFile" accept=".xlsx" />
-      <button class="primary" onclick="previewExcel()">Step 1: Inspect & Import Excel</button>
-    </div>
-  </div>
-
-  <div class="toolbar-panel hidden" id="ribbon-datatools">
-    <div class="tool-group">
-      <input type="text" id="searchInput" placeholder="Filter all rows in database..." onkeyup="loadGrid()" style="width:200px;" />
-      <button onclick="document.getElementById('searchInput').value=''; loadGrid();">Show All</button>
-    </div>
-    <div class="tool-group">
-      <label style="font-size:12px;">Sort Column:</label>
-      <select id="sortColSelect"></select>
-      <button onclick="applySort('ASC')">↑ A–Z / Low–High</button>
-      <button onclick="applySort('DESC')">↓ Z–A / High–Low</button>
-    </div>
-  </div>
-
-  <div class="toolbar-panel hidden" id="ribbon-formulas">
-    <div class="tool-group">
-      <button onclick="toggleTotalsMode()">Σ Show / Hide Bottom Totals</button>
-    </div>
-    <div class="tool-group">
-      <label style="font-size:12px; font-weight:600;">Set Column:</label>
-      <select id="formulaTargetCol"></select>
-      <span style="font-weight:bold;">=</span>
-      <select id="formulaColA"></select>
-      <select id="formulaOperator">
-        <option value="*">× (Multiply)</option>
-        <option value="+">+ (Add)</option>
-        <option value="-">− (Subtract)</option>
-        <option value="/">÷ (Divide)</option>
-        <option value="pct">% (Percentage of)</option>
-      </select>
-      <input type="text" id="formulaOperandB" placeholder="Number or Col Name (e.g. 0.04)" style="width:175px;" />
-      <button class="primary" onclick="runColumnFormula()">⚡ Apply to All Rows</button>
+  <!-- PRICING MODAL (Inside Desktop Workspace) -->
+  <div id="pricingModal" class="modal-backdrop hidden">
+    <div class="modal-card wide">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <h3 style="margin:0;">Upgrade PulseRow Subscription</h3>
+        <button onclick="document.getElementById('pricingModal').classList.add('hidden')">✕ Close</button>
+      </div>
+      <div class="pricing-grid" style="margin-bottom:0;">
+        <div class="plan-card">
+          <div>
+            <div class="plan-name">Starter</div>
+            <div class="plan-price">₹0 <span>/ mo</span></div>
+            <ul class="plan-features">
+              <li>✓ 2 Open Workbooks</li>
+              <li>✓ 10,000 Rows / File</li>
+            </ul>
+          </div>
+          <button onclick="selectPlan('Starter (Free)')">Select</button>
+        </div>
+        <div class="plan-card popular">
+          <div>
+            <div class="plan-name">Pro Trader</div>
+            <div class="plan-price">₹499 <span>/ mo</span></div>
+            <ul class="plan-features">
+              <li>✓ 100,000+ Rows</li>
+              <li>✓ Unlimited Workbooks</li>
+              <li>✓ Full Box &amp; Color Styles</li>
+            </ul>
+          </div>
+          <button class="primary" onclick="selectPlan('Pro Trader (₹499/mo)')">Upgrade</button>
+        </div>
+        <div class="plan-card">
+          <div>
+            <div class="plan-name">Business</div>
+            <div class="plan-price">₹1,499 <span>/ mo</span></div>
+            <ul class="plan-features">
+              <li>✓ 5 Team Seats</li>
+              <li>✓ Cloud Sync &amp; PPTX</li>
+            </ul>
+          </div>
+          <button onclick="selectPlan('Business (₹1,499/mo)')">Upgrade</button>
+        </div>
+        <div class="plan-card">
+          <div>
+            <div class="plan-name">Enterprise</div>
+            <div class="plan-price">₹3,999 <span>/ mo</span></div>
+            <ul class="plan-features">
+              <li>✓ Dedicated Server</li>
+              <li>✓ Custom API &amp; Support</li>
+            </ul>
+          </div>
+          <button onclick="selectPlan('Enterprise (₹3,999/mo)')">Upgrade</button>
+        </div>
+      </div>
     </div>
   </div>
 
-  <div class="toolbar-panel hidden" id="ribbon-view">
-    <div class="tool-group">
-      <button onclick="toggleTotalsMode()">Σ Toggle Totals Row & KPI Cards</button>
-      <button onclick="setZoom(90)">Zoom 90%</button>
-      <button onclick="setZoom(100)">Zoom 100%</button>
-      <button onclick="setZoom(115)">Zoom 115%</button>
+  <!-- TUTORIAL MODAL (Inside Desktop Workspace) -->
+  <div id="tutorialModal" class="modal-backdrop hidden">
+    <div class="modal-card wide">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <h3 style="margin:0;">PulseRow Desktop Tutorial</h3>
+        <button onclick="document.getElementById('tutorialModal').classList.add('hidden')">✕ Close</button>
+      </div>
+      <div class="tutorial-grid">
+        <div class="tut-step">
+          <strong>1. Simultaneous Multi-Workbook Tabs</strong>
+          <span>Click <b>+ New / Open File</b> in the top dark bar to open multiple separate <code>.prow</code> files side-by-side and switch between them instantly.</span>
+        </div>
+        <div class="tut-step">
+          <strong>2. Select Full Grid (◢ Corner Icon)</strong>
+          <span>Click the top-left corner triangle (<b>◢</b>) to select the entire grid at once, then copy or apply box borders and fill colors across all cells.</span>
+        </div>
+        <div class="tut-step">
+          <strong>3. Colored Boxes &amp; Custom Cell Styles</strong>
+          <span>Choose a border thickness (Thick, Dashed, Double) and border color in the Home ribbon, then click <b>Apply Box</b> or tap a quick color swatch.</span>
+        </div>
+        <div class="tut-step">
+          <strong>4. Multi-Sheet Tabs Inside Each File</strong>
+          <span>Use the bottom sheet bar to add (<b>+</b>), rename (double-click), or delete separate worksheets inside each <code>.prow</code> workbook.</span>
+        </div>
+      </div>
     </div>
-  </div>
-
-  <div class="toolbar-panel hidden" id="ribbon-exports">
-    <div class="tool-group">
-      <button class="primary" onclick="exportFile('xlsx')">⬇ Download Clean .XLSX (Excel)</button>
-      <button onclick="exportFile('pptx')">📊 Generate Executive .PPTX Deck</button>
-    </div>
-  </div>
-
-  <!-- FORMULA BAR + SIMPLE INLINE FINDER -->
-  <div class="formula-bar">
-    <div class="cell-ref" id="activeCellRef">A1</div>
-    <div class="fx-label">fx</div>
-    <input type="text" class="fx-input" id="formulaInput" placeholder="Cell value..." onchange="commitFormulaBar()" />
-
-    <div class="inline-finder" title="Find place, product, or value (Ctrl+F)">
-      <span style="font-size:12px; color:#64748b;">🔍</span>
-      <input type="text" id="findInput" placeholder="Find in sheet..." oninput="runFindInGrid()" onkeydown="handleFindKey(event)" />
-      <span class="find-count hidden" id="findCountLabel">0/0</span>
-      <button class="finder-btn hidden" id="findPrevBtn" onclick="stepFind(-1)" title="Previous (Shift+Enter)">↑</button>
-      <button class="finder-btn hidden" id="findNextBtn" onclick="stepFind(1)" title="Next (Enter)">↓</button>
-      <button class="finder-btn hidden" id="findClearBtn" onclick="clearFind()" title="Clear (Esc)">✕</button>
-    </div>
-  </div>
-
-  <!-- KPI SUMMARY CARDS -->
-  <div id="kpiStrip" class="kpi-strip hidden"></div>
-
-  <!-- MAIN EXCEL SPREADSHEET GRID -->
-  <div class="sheet-area" id="sheetArea">
-    <table class="excel-grid wrap-enabled" id="mainGrid"></table>
-  </div>
-
-  <!-- BOTTOM SHEET TABS -->
-  <div class="sheet-tabs-bar" id="sheetTabsBar">
-    <button class="sheet-tab active">Sheet1</button>
-    <button class="sheet-tab add-sheet-btn" onclick="openAddSheetModal()" title="Add New Sheet">+</button>
-  </div>
-
-  <!-- BOTTOM STATUS BAR -->
-  <div class="statusbar">
-    <div id="statusLeft">Ready</div>
-    <div id="statusRight">Zoom 100%</div>
   </div>
 
   <!-- MODAL: ADD NEW SHEET TAB -->
@@ -629,7 +1106,7 @@
       <h3>Add New Sheet Tab</h3>
       <div class="modal-field">
         <label>Sheet Name (leave blank for automatic Sheet2, Sheet3...)</label>
-        <input type="text" id="newSheetNameInput" placeholder="e.g. February_Sales or Tomato_Ledger" />
+        <input type="text" id="newSheetNameInput" placeholder="e.g. February_Sales" />
       </div>
       <div class="modal-field">
         <label>Starting Blank Rows</label>
@@ -645,10 +1122,9 @@
   <!-- MODAL: EXCEL IMPORT PREVIEW -->
   <div id="importPreviewModal" class="modal-backdrop hidden">
     <div class="modal-card wide">
-      <h3>Import Excel (.xlsx) into Native .prow Format</h3>
+      <h3>Import Excel (.xlsx) into Native .prow Workbook</h3>
       <p style="font-size:12.5px; color:#374151; margin:0 0 10px;">
-        <strong>Detected Sheets:</strong> <span id="detectedSheets" style="color:#107c41; font-weight:700;"></span> — 
-        Click the row that contains your column headers:
+        <strong>Detected Sheets:</strong> <span id="detectedSheets" style="color:#107c41; font-weight:700;"></span> — Click your header row:
       </p>
       <div style="max-height:240px; overflow:auto; border:1px solid #cbd5e1; margin-bottom:14px;">
         <table class="excel-grid" id="previewTable"></table>
@@ -657,27 +1133,27 @@
         <div style="display:flex; align-items:center; gap:8px;">
           <label style="font-size:12px; font-weight:600;">Header Row #:</label>
           <input type="number" id="headerRowInput" value="1" min="1" max="15" style="width:60px;" />
-          <label style="font-size:12px; font-weight:600;">Save As (.prow):</label>
+          <label style="font-size:12px; font-weight:600;">Workbook Name:</label>
           <input type="text" id="projectNameInput" value="mandi_ledger" style="width:160px;" />
         </div>
         <div style="display:flex; gap:8px;">
           <button onclick="closeImportModal()">Cancel</button>
-          <button class="primary" id="convertConfirmBtn" onclick="convertToProw()">✓ Convert to .prow & Launch</button>
+          <button class="primary" id="convertConfirmBtn" onclick="convertToProw()">✓ Convert &amp; Open in New Tab</button>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- MODAL: NEW BLANK .PROW FILE -->
+  <!-- MODAL: NEW BLANK WORKBOOK (OPENS IN ITS OWN SIMULTANEOUS TAB) -->
   <div id="newFileModal" class="modal-backdrop hidden">
     <div class="modal-card">
-      <h3>Create New PulseRow (.prow) Grid</h3>
+      <h3>Create New Separate Workbook (.prow)</h3>
       <div class="modal-field">
-        <label>File Name</label>
-        <input type="text" id="newFileName" value="sheet_2026" placeholder="e.g. tomato_ledger" />
+        <label>Workbook File Name</label>
+        <input type="text" id="newFileName" value="ledger_2026" placeholder="e.g. tomato_rates" />
       </div>
       <div class="modal-field">
-        <label>Column Headers (leave blank for standard A–Z Excel grid)</label>
+        <label>Column Headers (leave blank for standard A–Z grid)</label>
         <input type="text" id="newFileCols" placeholder="e.g. Date, Farmer, Crop, Crates, Weight, Rate, Amount" />
       </div>
       <div class="modal-field">
@@ -686,29 +1162,31 @@
       </div>
       <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:16px;">
         <button onclick="closeNewFileModal()">Cancel</button>
-        <button class="primary" onclick="createNewFile()">Create & Open</button>
+        <button class="primary" onclick="createNewFile()">Create &amp; Open Tab</button>
       </div>
     </div>
   </div>
 
-  <!-- MODAL: SAVE AS .PROW FILE -->
+  <!-- MODAL: SAVE AS -->
   <div id="saveAsModal" class="modal-backdrop hidden">
     <div class="modal-card">
-      <h3>Save Spreadsheet As (.prow)</h3>
+      <h3>Save Workbook Copy As (.prow)</h3>
       <div class="modal-field">
         <label>New File Name</label>
         <input type="text" id="saveAsFileName" placeholder="e.g. karimnagar_mandi_dec9" />
       </div>
       <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:16px;">
         <button onclick="closeSaveAsModal()">Cancel</button>
-        <button class="primary" onclick="confirmSaveAs()">Save File</button>
+        <button class="primary" onclick="confirmSaveAs()">Save &amp; Open Tab</button>
       </div>
     </div>
   </div>
 
   <script>
-    // Route all API calls directly to live Render backend for APK & Web builds
-    const API_BASE = "https://pulserow.onrender.com";
+    const API_BASE = window.location.origin.includes("127.0.0.1") || window.location.origin.includes("localhost")
+      ? window.location.origin
+      : "https://pulserow.onrender.com";
+
     const _origFetch = window.fetch;
     window.fetch = (url, opts) => {
       if (typeof url === "string" && url.startsWith("/api/")) {
@@ -717,45 +1195,237 @@
       return _origFetch(url, opts);
     };
 
-    let tempFilename = "";
-    let currentProjectId = "book1";
+    // --- USER AUTH & PLAN STATE ---
+    let currentUser = JSON.parse(localStorage.getItem("pr_user") || "null");
+    let isRegisterMode = false;
+
+    // --- MULTI-WORKBOOK SIMULTANEOUS TABS STATE ---
+    let openWorkbooks = JSON.parse(localStorage.getItem("pr_open_wbs") || '["book1"]');
+    if (!openWorkbooks.length) openWorkbooks = ["book1"];
+    let currentProjectId = openWorkbooks[0];
+    let workbookSheetMemory = {}; // remembers active sheet tab per open workbook
+
     let activeSheet = "ALL";
     let currentSortCol = "";
     let currentSortDir = "ASC";
     let selectedCell = null;
-    let currentZoom = 100;
     let wrapEnabled = true;
     let showTotals = false;
 
+    // Selection modes: "cell" | "col" | "row" | "all"
     let selectionMode = null;
     let selectedColName = null;
     let selectedRowId = null;
-    let latestGridData = { columns: [], sheets: [], rows: [], totals: {} };
+    let latestGridData = { columns: [], sheets: [], rows: [], styles: {}, totals: {} };
 
     let findMatches = [];
     let currentMatchIdx = -1;
-
     let customColWidths = {};
     let customRowHeights = {};
 
     window.addEventListener("DOMContentLoaded", async () => {
-      document.getElementById("statusLeft").innerText = "Connecting to PulseRow Cloud Server...";
-      await refreshWorkspaces();
-      setActiveWorkspaceUI("book1");
-      await loadGrid();
+      updateAuthUI();
+      const params = new URLSearchParams(window.location.search);
+      // If launched via Desktop App (?desktop=1) and user is signed in, open Desktop Workspace directly
+      if (params.get("desktop") === "1" && currentUser) {
+        await enterDesktopWorkspace();
+      }
     });
 
+    // --- WEB PORTAL & DESKTOP DOWNLOAD HANDLERS ---
+    function downloadDesktop(osType) {
+      window.location.href = `${API_BASE}/api/download/${osType}`;
+      if (!currentUser) {
+        setTimeout(() => {
+          openAuthModal();
+        }, 600);
+      }
+    }
+
+    function showWebPortal() {
+      document.getElementById("desktopAppView").classList.add("hidden");
+      document.getElementById("webPortalView").classList.remove("hidden");
+    }
+
+    async function enterDesktopWorkspace() {
+      if (!currentUser) {
+        openAuthModal();
+        return;
+      }
+      document.getElementById("webPortalView").classList.add("hidden");
+      document.getElementById("desktopAppView").classList.remove("hidden");
+      renderWorkbookTabs();
+      await refreshWorkspaces();
+      await loadGrid();
+    }
+
+    // --- AUTH & SUBSCRIPTION FUNCTIONS ---
+    function updateAuthUI() {
+      const authBtn = document.getElementById("portalAuthBtn");
+      const launchBtn = document.getElementById("portalLaunchBtn");
+      if (currentUser) {
+        authBtn.innerText = `${currentUser.full_name} (${currentUser.plan})`;
+        launchBtn.classList.remove("hidden");
+      } else {
+        authBtn.innerText = "Sign In / Create Account";
+        launchBtn.classList.add("hidden");
+      }
+      renderWorkbookTabs();
+    }
+
+    function openAuthModal() {
+      document.getElementById("authModal").classList.remove("hidden");
+    }
+    function closeAuthModal() {
+      document.getElementById("authModal").classList.add("hidden");
+    }
+    function openGmailLoginBox() {
+      document.getElementById("gmailQuickBox").classList.toggle("hidden");
+      document.getElementById("gmailAddressInput").focus();
+    }
+    function toggleAuthMode() {
+      isRegisterMode = !isRegisterMode;
+      document.getElementById("authModalTitle").innerText = isRegisterMode ? "Create PulseRow Account" : "Sign In to PulseRow Desktop";
+      document.getElementById("registerNameField").classList.toggle("hidden", !isRegisterMode);
+      document.getElementById("authSubmitBtn").innerText = isRegisterMode ? "Create Account" : "Sign In";
+      document.getElementById("authSwitchLink").innerText = isRegisterMode ? "Already have an account? Sign In" : "Need an account? Create Account";
+    }
+
+    async function submitGmailAuth() {
+      const email = document.getElementById("gmailAddressInput").value.trim();
+      if (!email) return alert("Enter your Gmail address first.");
+      const res = await fetch("/api/auth/google", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email })
+      });
+      const data = await res.json();
+      if (!res.ok) return alert(data.detail || "Gmail login failed");
+      currentUser = data.user;
+      localStorage.setItem("pr_user", JSON.stringify(currentUser));
+      closeAuthModal();
+      updateAuthUI();
+      await enterDesktopWorkspace();
+    }
+
+    async function submitEmailAuth() {
+      const email = document.getElementById("authEmailInput").value.trim();
+      const password = document.getElementById("authPasswordInput").value;
+      const full_name = document.getElementById("authNameInput").value.trim();
+      const endpoint = isRegisterMode ? "/api/auth/register" : "/api/auth/login";
+
+      const res = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password, full_name })
+      });
+      const data = await res.json();
+      if (!res.ok) return alert(data.detail || "Authentication failed");
+      currentUser = data.user;
+      localStorage.setItem("pr_user", JSON.stringify(currentUser));
+      closeAuthModal();
+      updateAuthUI();
+      await enterDesktopWorkspace();
+    }
+
+    function logoutUser() {
+      currentUser = null;
+      localStorage.removeItem("pr_user");
+      updateAuthUI();
+      showWebPortal();
+    }
+
+    function openPricingModal() {
+      document.getElementById("pricingModal").classList.remove("hidden");
+    }
+    function openTutorialModal() {
+      document.getElementById("tutorialModal").classList.remove("hidden");
+    }
+
+    async function selectPlan(planLabel) {
+      if (!currentUser) {
+        openAuthModal();
+        return;
+      }
+      await fetch("/api/auth/upgrade-plan", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: currentUser.email, plan: planLabel })
+      });
+      currentUser.plan = planLabel;
+      localStorage.setItem("pr_user", JSON.stringify(currentUser));
+      document.getElementById("pricingModal").classList.add("hidden");
+      updateAuthUI();
+      alert(`✓ Active plan updated to: ${planLabel}`);
+    }
+
+    // --- MULTI-WORKBOOK SIMULTANEOUS TABS ---
+    function saveOpenWorkbookTabs() {
+      localStorage.setItem("pr_open_wbs", JSON.stringify(openWorkbooks));
+    }
+
+    function renderWorkbookTabs() {
+      const bar = document.getElementById("workbookTabsBar");
+      if (!bar) return;
+      let html = `<span style="font-weight:800; color:#10b981; padding:0 8px 4px 2px;">PULSEROW</span>`;
+      openWorkbooks.forEach(pid => {
+        const isActive = pid === currentProjectId ? "active" : "";
+        html += `
+          <div class="wb-tab ${isActive}" onclick="switchWorkbookTab('${pid}')">
+            <span>📄 ${pid}.prow</span>
+            ${openWorkbooks.length > 1 ? `<span class="wb-close" onclick="event.stopPropagation(); closeWorkbookTab('${pid}')" title="Close tab">✕</span>` : ""}
+          </div>`;
+      });
+      html += `<button class="wb-add-btn" onclick="openNewFileModal()" title="Open a new separate .prow workbook alongside this one">+ New Workbook</button>`;
+
+      const userBadge = currentUser
+        ? `<span class="user-chip">👤 ${currentUser.full_name} &bull; <strong style="color:#34d399;">${currentUser.plan}</strong></span>`
+        : "";
+      html += `
+        <div class="wb-right-controls">
+          ${userBadge}
+          <button style="padding:2px 8px; font-size:11px; background:#1e293b; color:#e2e8f0; border-color:#334155;" onclick="showWebPortal()">🌐 Portal</button>
+          <button style="padding:2px 8px; font-size:11px; background:#1e293b; color:#fca5a5; border-color:#334155;" onclick="logoutUser()">Sign Out</button>
+        </div>`;
+      bar.innerHTML = html;
+    }
+
+    async function switchWorkbookTab(pid) {
+      workbookSheetMemory[currentProjectId] = activeSheet;
+      currentProjectId = pid;
+      activeSheet = workbookSheetMemory[pid] || "ALL";
+      clearRangeSelection();
+      renderWorkbookTabs();
+      await loadGrid();
+    }
+
+    async function closeWorkbookTab(pid) {
+      if (openWorkbooks.length <= 1) return;
+      openWorkbooks = openWorkbooks.filter(id => id !== pid);
+      saveOpenWorkbookTabs();
+      if (currentProjectId === pid) {
+        currentProjectId = openWorkbooks[openWorkbooks.length - 1];
+        activeSheet = workbookSheetMemory[currentProjectId] || "ALL";
+      }
+      renderWorkbookTabs();
+      await loadGrid();
+    }
+
+    function openWorkbookInTab(pid) {
+      if (!openWorkbooks.includes(pid)) {
+        openWorkbooks.push(pid);
+        saveOpenWorkbookTabs();
+      }
+      switchWorkbookTab(pid);
+    }
+
+    // --- KEYBOARD & CLIPBOARD ---
     document.addEventListener("keydown", (e) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "f") {
         e.preventDefault();
         const inp = document.getElementById("findInput");
         inp.focus();
         inp.select();
-        return;
-      }
-      if (e.key === "Escape" && document.activeElement === document.getElementById("findInput")) {
-        clearFind();
-        document.getElementById("findInput").blur();
         return;
       }
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "c") {
@@ -805,244 +1475,174 @@
       }
     });
 
-    // --- SHEET MANAGEMENT ---
-    function openAddSheetModal() {
-      document.getElementById("newSheetNameInput").value = "";
-      document.getElementById("addSheetModal").classList.remove("hidden");
-      document.getElementById("newSheetNameInput").focus();
-    }
-    function closeAddSheetModal() {
-      document.getElementById("addSheetModal").classList.add("hidden");
-    }
-
-    async function confirmAddSheet() {
-      const sheetName = document.getElementById("newSheetNameInput").value.trim();
-      const initialRows = parseInt(document.getElementById("newSheetRowsInput").value) || 30;
-
-      const res = await fetch("/api/add-sheet", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          project_id: currentProjectId,
-          sheet_name: sheetName,
-          initial_rows: initialRows
-        })
-      });
-      const data = await res.json();
-      if (!res.ok) return alert(data.detail || "Could not create sheet");
-
-      closeAddSheetModal();
-      activeSheet = data.sheet_name;
-      await loadGrid();
-      document.getElementById("statusLeft").innerText = `✓ Created and switched to sheet "${data.sheet_name}"`;
-    }
-
-    async function renameCurrentSheet(oldName) {
-      const target = oldName || (activeSheet !== "ALL" ? activeSheet : latestGridData.sheets[0]);
-      if (!target) return;
-      const newName = prompt(`Rename sheet "${target}" to:`, target);
-      if (!newName || newName.trim() === "" || newName.trim() === target) return;
-
-      const res = await fetch("/api/rename-sheet", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          project_id: currentProjectId,
-          old_name: target,
-          new_name: newName.trim()
-        })
-      });
-      const data = await res.json();
-      if (!res.ok) return alert(data.detail || "Could not rename sheet");
-
-      if (activeSheet === target) activeSheet = data.sheet_name;
-      await loadGrid();
-      document.getElementById("statusLeft").innerText = `✓ Renamed sheet to "${data.sheet_name}"`;
-    }
-
-    async function deleteCurrentSheet() {
-      const target = activeSheet !== "ALL" ? activeSheet : latestGridData.sheets[0];
-      if (!target) return;
-      if (!confirm(`Delete sheet "${target}" and all rows inside it?`)) return;
-
-      const res = await fetch(`/api/delete-sheet/${currentProjectId}/${encodeURIComponent(target)}`, {
-        method: "DELETE"
-      });
-      const data = await res.json();
-      if (!res.ok) return alert(data.detail || "Could not delete sheet");
-
-      activeSheet = "ALL";
-      await loadGrid();
-      document.getElementById("statusLeft").innerText = `Deleted sheet "${target}"`;
-    }
-
-    // --- SIMPLE INLINE FINDER ---
-    function setFinderControlsVisible(visible) {
-      ["findCountLabel", "findPrevBtn", "findNextBtn", "findClearBtn"].forEach(id => {
-        document.getElementById(id).classList.toggle("hidden", !visible);
-      });
-    }
-
-    function clearFind() {
-      document.getElementById("findInput").value = "";
-      document.querySelectorAll(".find-match, .find-active").forEach(el => {
-        el.classList.remove("find-match", "find-active");
-      });
-      findMatches = [];
-      currentMatchIdx = -1;
-      setFinderControlsVisible(false);
-      document.getElementById("statusLeft").innerText = "Ready";
-    }
-
-    function runFindInGrid() {
-      const query = document.getElementById("findInput").value.trim().toLowerCase();
-      document.querySelectorAll(".find-match, .find-active").forEach(el => {
-        el.classList.remove("find-match", "find-active");
-      });
-      findMatches = [];
-      currentMatchIdx = -1;
-
-      if (!query) {
-        setFinderControlsVisible(false);
-        return;
-      }
-
-      setFinderControlsVisible(true);
-      document.querySelectorAll("#mainGrid td.data-cell").forEach(td => {
-        if (td.innerText.toLowerCase().includes(query)) {
-          td.classList.add("find-match");
-          findMatches.push(td);
-        }
-      });
-
-      if (findMatches.length > 0) {
-        currentMatchIdx = 0;
-        highlightActiveFindMatch();
-      } else {
-        document.getElementById("findCountLabel").innerText = "0/0";
-      }
-    }
-
-    function stepFind(delta) {
-      if (findMatches.length === 0) return;
-      currentMatchIdx = (currentMatchIdx + delta + findMatches.length) % findMatches.length;
-      highlightActiveFindMatch();
-    }
-
-    function highlightActiveFindMatch() {
-      document.querySelectorAll(".find-active").forEach(el => el.classList.remove("find-active"));
-      const td = findMatches[currentMatchIdx];
-      if (!td) return;
-      td.classList.add("find-active");
-      td.scrollIntoView({ behavior: "smooth", block: "center", inline: "center" });
-      document.getElementById("findCountLabel").innerText = `${currentMatchIdx + 1}/${findMatches.length}`;
-    }
-
-    function handleFindKey(e) {
-      if (e.key === "Enter") {
-        e.preventDefault();
-        stepFind(e.shiftKey ? -1 : 1);
-      }
-    }
-
-    // --- COLUMN & ROW SELECTION ---
+    // --- SELECTION MODES (FULL GRID ◢, COLUMN, ROW, CELL) ---
     function clearRangeSelection() {
       selectionMode = null;
       selectedColName = null;
       selectedRowId = null;
-      document.querySelectorAll(".col-selected, .row-selected, .col-range-selected, .row-range-selected").forEach(el => {
-        el.classList.remove("col-selected", "row-selected", "col-range-selected", "row-range-selected");
+      document.querySelectorAll(".col-selected, .row-selected, .col-range-selected, .row-range-selected, .all-selected, .all-grid-selected").forEach(el => {
+        el.classList.remove("col-selected", "row-selected", "col-range-selected", "row-range-selected", "all-selected", "all-grid-selected");
       });
+    }
+
+    function selectFullGrid() {
+      clearRangeSelection();
+      selectionMode = "all";
+      const corner = document.querySelector("#mainGrid th.corner-cell");
+      if (corner) corner.classList.add("all-selected");
+      document.querySelectorAll("#mainGrid td.data-cell").forEach(td => td.classList.add("all-grid-selected"));
+      document.getElementById("activeCellRef").innerText = "ALL";
+      document.getElementById("formulaInput").value = `Full Grid Selected (${latestGridData.rows.length} rows × ${latestGridData.columns.length} cols)`;
+      document.getElementById("statusLeft").innerText = "Full grid selected — Apply Box/Color styles or press Ctrl+C to copy all";
     }
 
     function selectEntireColumn(colName) {
       clearRangeSelection();
       selectionMode = "col";
       selectedColName = colName;
-
       const th = document.querySelector(`#mainGrid thead th[data-col="${colName}"]`);
       if (th) th.classList.add("col-selected");
-
-      document.querySelectorAll(`#mainGrid td[data-col="${colName}"]`).forEach(td => {
-        td.classList.add("col-range-selected");
-      });
-
+      document.querySelectorAll(`#mainGrid td[data-col="${colName}"]`).forEach(td => td.classList.add("col-range-selected"));
       document.getElementById("activeCellRef").innerText = `Col ${colName}`;
-      document.getElementById("formulaInput").value = `Column ${colName} selected (${latestGridData.rows.length} rows)`;
-      document.getElementById("statusLeft").innerText = `Column ${colName} selected — Press Ctrl+C to copy`;
+      document.getElementById("formulaInput").value = `Column ${colName} selected`;
     }
 
     function selectEntireRow(rowId, displayNum) {
       clearRangeSelection();
       selectionMode = "row";
       selectedRowId = rowId;
-
       const tr = document.querySelector(`#mainGrid tr[data-rowid="${rowId}"]`);
       if (tr) {
-        const rowNumCell = tr.querySelector("td.row-num");
-        if (rowNumCell) rowNumCell.classList.add("row-selected");
+        const rn = tr.querySelector("td.row-num");
+        if (rn) rn.classList.add("row-selected");
         tr.querySelectorAll("td.data-cell").forEach(td => td.classList.add("row-range-selected"));
       }
-
       document.getElementById("activeCellRef").innerText = `Row ${displayNum}`;
       document.getElementById("formulaInput").value = `Row ${displayNum} selected`;
-      document.getElementById("statusLeft").innerText = `Row ${displayNum} selected — Press Ctrl+C to copy`;
     }
 
+    function getTargetCellsForStyling() {
+      const targets = [];
+      if (selectionMode === "all") {
+        latestGridData.rows.forEach(r => {
+          latestGridData.columns.forEach(c => targets.push({ row_id: r.id, column_name: c }));
+        });
+      } else if (selectionMode === "col" && selectedColName) {
+        latestGridData.rows.forEach(r => targets.push({ row_id: r.id, column_name: selectedColName }));
+      } else if (selectionMode === "row" && selectedRowId !== null) {
+        latestGridData.columns.forEach(c => targets.push({ row_id: selectedRowId, column_name: c }));
+      } else if (selectedCell) {
+        targets.push({ row_id: selectedCell.rowId, column_name: selectedCell.colName });
+      }
+      return targets;
+    }
+
+    // --- BOX BORDERS, COLORS, & CELL FORMATTING ---
+    async function sendStyleUpdates(stylePatch) {
+      const targets = getTargetCellsForStyling();
+      if (!targets.length) return alert("Select a cell, row, column, or click the top-left ◢ corner first.");
+
+      const items = targets.map(t => ({ ...t, ...stylePatch }));
+      document.getElementById("statusLeft").innerText = "Applying box & color styles...";
+      await fetch("/api/update-styles", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ project_id: currentProjectId, items })
+      });
+      await loadGrid();
+      document.getElementById("statusLeft").innerText = `✓ Updated styles on ${items.length} cell(s)`;
+    }
+
+    function applyBoxBorder() {
+      const styleType = document.getElementById("boxStyleSelect").value;
+      const color = document.getElementById("boxColorPicker").value;
+      const borderCss = styleType === "none" ? "" : `${styleType} ${color}`;
+      sendStyleUpdates({ border_css: borderCss });
+    }
+
+    function quickBoxColor(hexColor) {
+      document.getElementById("boxColorPicker").value = hexColor;
+      sendStyleUpdates({ border_css: `2px solid ${hexColor}` });
+    }
+
+    function applyFillColor() {
+      const bg = document.getElementById("fillColorPicker").value;
+      sendStyleUpdates({ bg_color: bg });
+    }
+
+    function applyTextColor() {
+      const tc = document.getElementById("textColorPicker").value;
+      sendStyleUpdates({ text_color: tc });
+    }
+
+    function clearCellFormatting() {
+      sendStyleUpdates({ bg_color: "", text_color: "", border_css: "", bold: 0, italic: 0, underline: 0, align: "" });
+    }
+
+    function toggleStyleFlag(flagName) {
+      const targets = getTargetCellsForStyling();
+      if (!targets.length) return;
+      const firstKey = `${targets[0].row_id}:${targets[0].column_name}`;
+      const cur = (latestGridData.styles && latestGridData.styles[firstKey]) ? latestGridData.styles[firstKey][flagName] : 0;
+      sendStyleUpdates({ [flagName]: cur ? 0 : 1 });
+    }
+
+    function setCellAlign(alignVal) {
+      sendStyleUpdates({ align: alignVal });
+    }
+
+    // --- COPY / PASTE ---
     async function copyTextSafe(text) {
       try {
         await navigator.clipboard.writeText(text);
-        return true;
       } catch (err) {
         const ta = document.createElement("textarea");
         ta.value = text;
         ta.style.position = "fixed";
         ta.style.opacity = "0";
         document.body.appendChild(ta);
-        ta.focus();
         ta.select();
-        const ok = document.execCommand("copy");
+        document.execCommand("copy");
         document.body.removeChild(ta);
-        return ok;
       }
     }
 
     async function copyCurrentSelection() {
       let textToCopy = "";
       let label = "";
-
-      if (selectionMode === "col" && selectedColName) {
+      if (selectionMode === "all") {
+        const headerLine = latestGridData.columns.join("\t");
+        const bodyLines = latestGridData.rows.map(r => latestGridData.columns.map(c => (r[c] ?? "").toString()).join("\t"));
+        textToCopy = [headerLine, ...bodyLines].join("\n");
+        label = `Full Grid (${latestGridData.rows.length} rows)`;
+      } else if (selectionMode === "col" && selectedColName) {
         const vals = latestGridData.rows.map(r => (r[selectedColName] ?? "").toString());
         while (vals.length > 0 && vals[vals.length - 1].trim() === "") vals.pop();
         textToCopy = vals.join("\n");
-        label = `Column ${selectedColName} (${vals.length} rows)`;
+        label = `Column ${selectedColName}`;
       } else if (selectionMode === "row" && selectedRowId !== null) {
         const rowObj = latestGridData.rows.find(r => r.id === selectedRowId);
         if (rowObj) {
-          const vals = latestGridData.columns.map(c => (rowObj[c] ?? "").toString());
-          while (vals.length > 0 && vals[vals.length - 1].trim() === "") vals.pop();
-          textToCopy = vals.join("\t");
-          label = `Row (${vals.length} cells)`;
+          textToCopy = latestGridData.columns.map(c => (rowObj[c] ?? "").toString()).join("\t");
+          label = "Selected Row";
         }
       } else if (selectedCell) {
         textToCopy = selectedCell.td.innerText;
         label = `Cell ${document.getElementById("activeCellRef").innerText}`;
       } else {
-        return alert("Click any Column header (A, B...) or Row number (1, 2...) first.");
+        return alert("Select a cell, row, column, or the full grid first.");
       }
-
       await copyTextSafe(textToCopy);
       document.getElementById("statusLeft").innerText = `✓ Copied ${label}!`;
     }
 
     async function pasteFromClipboardButton() {
-      if (!selectedCell) return alert("Click the target cell where you want to paste first.");
+      if (!selectedCell) return alert("Click the target cell first.");
       try {
         const rawText = await navigator.clipboard.readText();
         if (!rawText) return;
         const lines = rawText.replace(/\r\n/g, "\n").replace(/\r/g, "\n").split("\n");
         if (lines.length > 1 && lines[lines.length - 1] === "") lines.pop();
-
         const updates = [];
         lines.forEach((line, rOffset) => {
           const targetRow = latestGridData.rows[selectedCell.rIdx + rOffset];
@@ -1053,7 +1653,6 @@
             updates.push({ row_id: targetRow.id, column_name: targetCol, new_value: val.trim() });
           });
         });
-
         if (updates.length > 0) {
           await fetch("/api/batch-update", {
             method: "POST",
@@ -1061,60 +1660,135 @@
             body: JSON.stringify({ project_id: currentProjectId, updates })
           });
           await loadGrid();
-          document.getElementById("statusLeft").innerText = `✓ Pasted ${updates.length} cells!`;
         }
       } catch (e) {
-        alert("Press Ctrl+V on your keyboard to paste directly into the selected cell.");
+        alert("Press Ctrl+V on your keyboard to paste.");
       }
+    }
+
+    // --- SHEET & WORKBOOK MANAGEMENT ---
+    function openAddSheetModal() {
+      document.getElementById("newSheetNameInput").value = "";
+      document.getElementById("addSheetModal").classList.remove("hidden");
+    }
+    function closeAddSheetModal() { document.getElementById("addSheetModal").classList.add("hidden"); }
+
+    async function confirmAddSheet() {
+      const sheetName = document.getElementById("newSheetNameInput").value.trim();
+      const initialRows = parseInt(document.getElementById("newSheetRowsInput").value) || 30;
+      const res = await fetch("/api/add-sheet", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ project_id: currentProjectId, sheet_name: sheetName, initial_rows: initialRows })
+      });
+      const data = await res.json();
+      if (!res.ok) return alert(data.detail || "Could not create sheet");
+      closeAddSheetModal();
+      activeSheet = data.sheet_name;
+      await loadGrid();
+    }
+
+    async function renameCurrentSheet(oldName) {
+      const target = oldName || (activeSheet !== "ALL" ? activeSheet : latestGridData.sheets[0]);
+      if (!target) return;
+      const newName = prompt(`Rename sheet "${target}" to:`, target);
+      if (!newName || newName.trim() === "" || newName.trim() === target) return;
+      const res = await fetch("/api/rename-sheet", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ project_id: currentProjectId, old_name: target, new_name: newName.trim() })
+      });
+      const data = await res.json();
+      if (!res.ok) return alert(data.detail || "Could not rename sheet");
+      if (activeSheet === target) activeSheet = data.sheet_name;
+      await loadGrid();
+    }
+
+    async function deleteCurrentSheet() {
+      const target = activeSheet !== "ALL" ? activeSheet : latestGridData.sheets[0];
+      if (!target || !confirm(`Delete sheet "${target}"?`)) return;
+      const res = await fetch(`/api/delete-sheet/${currentProjectId}/${encodeURIComponent(target)}`, { method: "DELETE" });
+      if (!res.ok) return alert("Cannot delete the only remaining sheet");
+      activeSheet = "ALL";
+      await loadGrid();
+    }
+
+    // --- INLINE FINDER ---
+    function setFinderControlsVisible(v) {
+      ["findCountLabel", "findPrevBtn", "findNextBtn", "findClearBtn"].forEach(id => document.getElementById(id).classList.toggle("hidden", !v));
+    }
+    function clearFind() {
+      document.getElementById("findInput").value = "";
+      document.querySelectorAll(".find-match, .find-active").forEach(el => el.classList.remove("find-match", "find-active"));
+      findMatches = [];
+      currentMatchIdx = -1;
+      setFinderControlsVisible(false);
+    }
+    function runFindInGrid() {
+      const query = document.getElementById("findInput").value.trim().toLowerCase();
+      document.querySelectorAll(".find-match, .find-active").forEach(el => el.classList.remove("find-match", "find-active"));
+      findMatches = [];
+      currentMatchIdx = -1;
+      if (!query) return setFinderControlsVisible(false);
+      setFinderControlsVisible(true);
+      document.querySelectorAll("#mainGrid td.data-cell").forEach(td => {
+        if (td.innerText.toLowerCase().includes(query)) {
+          td.classList.add("find-match");
+          findMatches.push(td);
+        }
+      });
+      if (findMatches.length > 0) {
+        currentMatchIdx = 0;
+        highlightActiveFindMatch();
+      } else {
+        document.getElementById("findCountLabel").innerText = "0/0";
+      }
+    }
+    function stepFind(delta) {
+      if (!findMatches.length) return;
+      currentMatchIdx = (currentMatchIdx + delta + findMatches.length) % findMatches.length;
+      highlightActiveFindMatch();
+    }
+    function highlightActiveFindMatch() {
+      document.querySelectorAll(".find-active").forEach(el => el.classList.remove("find-active"));
+      const td = findMatches[currentMatchIdx];
+      if (!td) return;
+      td.classList.add("find-active");
+      td.scrollIntoView({ behavior: "smooth", block: "center", inline: "center" });
+      document.getElementById("findCountLabel").innerText = `${currentMatchIdx + 1}/${findMatches.length}`;
+    }
+    function handleFindKey(e) {
+      if (e.key === "Enter") { e.preventDefault(); stepFind(e.shiftKey ? -1 : 1); }
     }
 
     function toggleTotalsMode() {
       showTotals = !showTotals;
-      const btn1 = document.getElementById("toggleTotalsBtn");
-      if (btn1) {
-        btn1.classList.toggle("active-toggle", showTotals);
-        btn1.innerText = showTotals ? "Σ Show Totals: ON" : "Σ Show Totals: OFF";
-      }
+      const btn = document.getElementById("toggleTotalsBtn");
+      btn.classList.toggle("active-toggle", showTotals);
+      btn.innerText = showTotals ? "Σ Totals: ON" : "Σ Totals: OFF";
       loadGrid();
     }
 
-    function setActiveWorkspaceUI(pid, extraText = "") {
-      currentProjectId = pid || "book1";
-      document.getElementById("workspacePill").innerHTML =
-        `Workspace: <strong>${currentProjectId}.prow</strong> &bull; <span style="color:#107c41;">Cloud Synced</span>${extraText}`;
-    }
-
     function switchRibbon(tabKey) {
-      document.querySelectorAll(".ribbon-tab").forEach(el => {
-        el.classList.toggle("active", el.dataset.tab === tabKey);
-      });
-      document.querySelectorAll(".toolbar-panel").forEach(panel => {
-        panel.classList.add("hidden");
-      });
+      document.querySelectorAll(".ribbon-tab").forEach(el => el.classList.toggle("active", el.dataset.tab === tabKey));
+      document.querySelectorAll(".toolbar-panel").forEach(p => p.classList.add("hidden"));
       const activePanel = document.getElementById(`ribbon-${tabKey}`);
       if (activePanel) activePanel.classList.remove("hidden");
     }
 
     function toggleWrapText() {
       wrapEnabled = !wrapEnabled;
-      const grid = document.getElementById("mainGrid");
+      document.getElementById("mainGrid").classList.toggle("wrap-enabled", wrapEnabled);
       const btn = document.getElementById("wrapTextBtn");
-      grid.classList.toggle("wrap-enabled", wrapEnabled);
       btn.classList.toggle("active-toggle", wrapEnabled);
-      btn.innerText = wrapEnabled ? "↩ Wrap: ON" : "↩ Wrap: OFF";
-    }
-
-    function resetGridSizes() {
-      customColWidths = {};
-      customRowHeights = {};
-      loadGrid();
+      btn.innerText = wrapEnabled ? "↩ Wrap" : "↩ NoWrap";
     }
 
     function openNewFileModal() { document.getElementById("newFileModal").classList.remove("hidden"); }
     function closeNewFileModal() { document.getElementById("newFileModal").classList.add("hidden"); }
     function closeImportModal() { document.getElementById("importPreviewModal").classList.add("hidden"); }
     function openSaveAsModal() {
-      document.getElementById("saveAsFileName").value = currentProjectId === "book1" ? "" : currentProjectId;
+      document.getElementById("saveAsFileName").value = `${currentProjectId}_copy`;
       document.getElementById("saveAsModal").classList.remove("hidden");
     }
     function closeSaveAsModal() { document.getElementById("saveAsModal").classList.add("hidden"); }
@@ -1123,27 +1797,24 @@
       const res = await fetch("/api/workspaces");
       const data = await res.json();
       const sel = document.getElementById("savedWorkspacesSelect");
-      sel.innerHTML = `<option value="">-- Open Saved .prow (${data.workspaces.length}) --</option>`;
+      sel.innerHTML = `<option value="">-- Open .prow in New Tab (${data.workspaces.length}) --</option>`;
       data.workspaces.forEach(w => {
         const opt = document.createElement("option");
         opt.value = w.project_id;
         opt.textContent = `${w.filename} (${w.size_kb} KB)`;
-        if (w.project_id === currentProjectId) opt.selected = true;
         sel.appendChild(opt);
       });
     }
 
-    async function openSelectedWorkspace() {
+    async function openSelectedWorkspaceInTab() {
       const pid = document.getElementById("savedWorkspacesSelect").value;
       if (!pid) return;
-      activeSheet = "ALL";
-      setActiveWorkspaceUI(pid);
-      await loadGrid();
+      openWorkbookInTab(pid);
       switchRibbon("home");
     }
 
     async function createNewFile() {
-      const name = document.getElementById("newFileName").value.trim() || "sheet_2026";
+      const name = document.getElementById("newFileName").value.trim() || "ledger_2026";
       const cols = document.getElementById("newFileCols").value.split(",").map(s => s.trim()).filter(Boolean);
       const rows = parseInt(document.getElementById("newFileRows").value) || 50;
 
@@ -1153,30 +1824,24 @@
         body: JSON.stringify({ project_name: name, columns: cols, initial_rows: rows })
       });
       const data = await res.json();
-
       closeNewFileModal();
-      activeSheet = "ALL";
-      setActiveWorkspaceUI(data.project_id);
       await refreshWorkspaces();
-      await loadGrid();
+      openWorkbookInTab(data.project_id);
       switchRibbon("home");
     }
 
     async function confirmSaveAs() {
       const newName = document.getElementById("saveAsFileName").value.trim();
       if (!newName) return alert("Enter a file name first.");
-
       const res = await fetch("/api/save-as", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ source_project_id: currentProjectId, new_project_name: newName })
       });
       const data = await res.json();
-
       closeSaveAsModal();
-      setActiveWorkspaceUI(data.project_id);
       await refreshWorkspaces();
-      document.getElementById("statusLeft").innerText = `Saved as ${data.file_created}`;
+      openWorkbookInTab(data.project_id);
     }
 
     function colLetter(index) {
@@ -1194,77 +1859,57 @@
     }
 
     function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;");
+      return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
     }
 
+    let tempFilename = "";
     async function previewExcel() {
       const fileInput = document.getElementById("excelFile");
       if (!fileInput.files.length) return alert("Select an .xlsx file first.");
-
-      document.getElementById("statusLeft").innerText = "Inspecting Excel workbook structure...";
       const formData = new FormData();
       formData.append("file", fileInput.files[0]);
-
       const res = await fetch("/api/preview-excel", { method: "POST", body: formData });
       const data = await res.json();
-
       tempFilename = data.temp_filename;
       document.getElementById("detectedSheets").innerText = data.sheets.join(", ");
-
       const table = document.getElementById("previewTable");
       table.innerHTML = "";
       data.preview.forEach(r => {
         const tr = document.createElement("tr");
         tr.style.cursor = "pointer";
-        tr.onclick = () => {
-          document.getElementById("headerRowInput").value = r.row_num;
-        };
+        tr.onclick = () => { document.getElementById("headerRowInput").value = r.row_num; };
         tr.innerHTML = `<td class="row-num">${r.row_num}</td>` + r.cells.map(c => `<td>${escapeHtml(c)}</td>`).join("");
         table.appendChild(tr);
       });
-
       document.getElementById("importPreviewModal").classList.remove("hidden");
-      document.getElementById("statusLeft").innerText = "Select your header row in the popup and click Convert.";
     }
 
     async function convertToProw() {
-      if (!tempFilename) return alert("Select an Excel file first.");
+      if (!tempFilename) return;
       const headerRow = document.getElementById("headerRowInput").value;
       const projectName = document.getElementById("projectNameInput").value || "mandi_ledger";
-
       const btn = document.getElementById("convertConfirmBtn");
       btn.disabled = true;
       btn.innerText = "⏳ Converting...";
-      document.getElementById("statusLeft").innerText = "Fast-converting Excel sheets into native .prow...";
-
       try {
         const formData = new FormData();
         formData.append("temp_filename", tempFilename);
         formData.append("project_name", projectName);
         formData.append("header_row", headerRow);
-
         const res = await fetch("/api/convert-to-prow", { method: "POST", body: formData });
         const data = await res.json();
-
-        activeSheet = "ALL";
         closeImportModal();
-        setActiveWorkspaceUI(data.project_id, ` &bull; ${data.total_rows.toLocaleString()} Rows (${data.elapsed_sec}s)`);
-
         await refreshWorkspaces();
-        await loadGrid();
+        openWorkbookInTab(data.project_id);
         switchRibbon("home");
       } finally {
         btn.disabled = false;
-        btn.innerText = "✓ Convert to .prow & Launch";
+        btn.innerText = "✓ Convert & Open in New Tab";
       }
     }
 
     function populateColumnDropdowns(columns) {
-      const ids = ["sortColSelect", "formulaTargetCol", "formulaColA"];
-      ids.forEach(id => {
+      ["sortColSelect", "formulaTargetCol", "formulaColA"].forEach(id => {
         const el = document.getElementById(id);
         const prev = el.value;
         el.innerHTML = columns.map(c => `<option value="${c}">${c}</option>`).join("");
@@ -1272,23 +1917,34 @@
       });
     }
 
+    function buildCellInlineStyle(rowId, colName) {
+      const s = latestGridData.styles ? latestGridData.styles[`${rowId}:${colName}`] : null;
+      if (!s) return "";
+      let css = "";
+      if (s.bg_color) css += `background-color:${s.bg_color};`;
+      if (s.text_color) css += `color:${s.text_color};`;
+      if (s.border_css) css += `border:${s.border_css};`;
+      if (s.bold) css += `font-weight:bold;`;
+      if (s.italic) css += `font-style:italic;`;
+      if (s.underline) css += `text-decoration:underline;`;
+      if (s.align) css += `text-align:${s.align};`;
+      return css;
+    }
+
     function renderBottomTotals(columns, totals) {
       if (!showTotals) return "";
       let tfoot = `<tfoot><tr><td class="total-label">TOTAL</td>`;
       columns.forEach(col => {
         const val = totals[col];
-        if (val !== undefined && val !== null) {
-          tfoot += `<td class="total-val" data-total-col="${col}">${val.toLocaleString("en-IN", { maximumFractionDigits: 2 })}</td>`;
-        } else {
-          tfoot += `<td data-total-col="${col}" style="color:#94a3b8; text-align:right;">—</td>`;
-        }
+        tfoot += val !== undefined && val !== null
+          ? `<td class="total-val" data-total-col="${col}">${val.toLocaleString("en-IN", { maximumFractionDigits: 2 })}</td>`
+          : `<td data-total-col="${col}" style="color:#94a3b8; text-align:right;">—</td>`;
       });
       tfoot += `</tr></tfoot>`;
       return tfoot;
     }
 
     async function loadGrid() {
-      if (!currentProjectId) currentProjectId = "book1";
       const search = document.getElementById("searchInput").value;
       const url = `/api/grid/${currentProjectId}?search=${encodeURIComponent(search)}&sheet=${encodeURIComponent(activeSheet)}&sort_col=${encodeURIComponent(currentSortCol)}&sort_dir=${currentSortDir}&include_totals=${showTotals}`;
       const res = await fetch(url);
@@ -1317,14 +1973,13 @@
       data.sheets.forEach(s => {
         const isActive = (activeSheet === s || (data.sheets.length === 1 && activeSheet === "ALL")) ? "active" : "";
         const safeS = s.replace(/\\/g, "\\\\").replace(/'/g, "\\'");
-        tabsHtml += `<button class="sheet-tab ${isActive}" onclick="switchSheet('${safeS}')" ondblclick="renameCurrentSheet('${safeS}')" title="Click to switch, double-click to rename">${escapeHtml(s)}</button>`;
+        tabsHtml += `<button class="sheet-tab ${isActive}" onclick="switchSheet('${safeS}')" ondblclick="renameCurrentSheet('${safeS}')">${escapeHtml(s)}</button>`;
       });
       tabsHtml += `<button class="sheet-tab add-sheet-btn" onclick="openAddSheetModal()" title="Add New Sheet">+</button>`;
-
       tabsHtml += `
         <div class="sheet-actions">
-          <button class="sheet-mini-btn" onclick="renameCurrentSheet()" title="Rename active sheet">✎ Rename</button>
-          ${data.sheets.length > 1 ? `<button class="sheet-mini-btn" style="color:#dc2626;" onclick="deleteCurrentSheet()" title="Delete active sheet">✕ Delete</button>` : ""}
+          <button class="sheet-mini-btn" onclick="renameCurrentSheet()">✎ Rename</button>
+          ${data.sheets.length > 1 ? `<button class="sheet-mini-btn" style="color:#dc2626;" onclick="deleteCurrentSheet()">✕ Delete</button>` : ""}
         </div>`;
       tabsBar.innerHTML = tabsHtml;
 
@@ -1335,9 +1990,10 @@
       });
       colgroup += `</colgroup>`;
 
-      let thead = `<thead><tr><th class="corner-cell"></th>` +
+      // Top-left Corner Cell includes the Excel Select-All Triangle Icon (◢)
+      let thead = `<thead><tr><th class="corner-cell" onclick="selectFullGrid()" title="Select Full Grid (Excel Select-All)"><div class="select-all-triangle"></div></th>` +
         data.columns.map(col => `
-          <th data-col="${col}" onclick="selectEntireColumn('${col}')" title="Click to select Column ${col}">
+          <th data-col="${col}" onclick="selectEntireColumn('${col}')">
             ${escapeHtml(col)}
             <div class="col-resizer" onclick="event.stopPropagation()" onmousedown="startColResize(event, '${col}')"></div>
           </th>`).join("") +
@@ -1348,13 +2004,14 @@
         const rowNum = rIdx + 1;
         const customH = customRowHeights[row.id] ? `style="height:${customRowHeights[row.id]}px;"` : `style="height:28px;"`;
         tbody += `<tr data-rowid="${row.id}" ${customH}>`;
-        tbody += `<td class="row-num" onclick="selectEntireRow(${row.id}, ${rowNum})" title="Click to select Row ${rowNum}">${rowNum}<div class="row-resizer" onclick="event.stopPropagation()" onmousedown="startRowResize(event, ${row.id})"></div></td>`;
+        tbody += `<td class="row-num" onclick="selectEntireRow(${row.id}, ${rowNum})">${rowNum}<div class="row-resizer" onclick="event.stopPropagation()" onmousedown="startRowResize(event, ${row.id})"></div></td>`;
 
         data.columns.forEach((col, cIdx) => {
           const val = row[col] ?? "";
           const cellRef = `${colLetter(cIdx)}${rowNum}`;
           const numClass = isNumericStr(val) ? "num-cell" : "";
-          tbody += `<td class="data-cell ${numClass}" data-col="${col}" contenteditable="true"
+          const cellCss = buildCellInlineStyle(row.id, col);
+          tbody += `<td class="data-cell ${numClass}" data-col="${col}" style="${cellCss}" contenteditable="true"
             onfocus="selectCell(this, '${cellRef}', ${row.id}, '${col}', ${rIdx}, ${cIdx})"
             onkeydown="handleCellKey(event, ${rIdx}, ${cIdx})"
             onblur="saveCell(${row.id}, '${col}', this.innerText)">${escapeHtml(val)}</td>`;
@@ -1364,70 +2021,48 @@
       tbody += `</tbody>`;
 
       const tfoot = renderBottomTotals(data.columns, data.totals || {});
-
       const grid = document.getElementById("mainGrid");
       grid.classList.toggle("wrap-enabled", wrapEnabled);
       grid.innerHTML = colgroup + thead + tbody + tfoot;
 
-      if (document.activeElement === document.getElementById("findInput") && document.getElementById("findInput").value.trim()) {
-        runFindInGrid();
-      }
-
       document.getElementById("statusLeft").innerText =
-        `Ready  |  ${data.filtered_count.toLocaleString()} rows  |  ${data.latency_ms} ms`;
-      document.getElementById("statusRight").innerText = `Zoom ${currentZoom}%`;
+        `Active Workbook: ${currentProjectId}.prow  |  ${data.filtered_count.toLocaleString()} rows  |  ${data.latency_ms} ms`;
     }
 
     function startColResize(e, colName) {
-      e.preventDefault();
-      e.stopPropagation();
-      const resizer = e.target;
-      resizer.classList.add("resizing");
-
+      e.preventDefault(); e.stopPropagation();
       const colEl = document.querySelector(`#mainGrid col[data-col="${colName}"]`);
       const startX = e.pageX;
       const startWidth = colEl ? parseInt(colEl.style.width, 10) : 140;
-
-      function onMouseMove(moveEvent) {
-        const newWidth = Math.max(55, startWidth + (moveEvent.pageX - startX));
-        if (colEl) colEl.style.width = `${newWidth}px`;
-        customColWidths[colName] = newWidth;
+      function onMove(ev) {
+        const nw = Math.max(55, startWidth + (ev.pageX - startX));
+        if (colEl) colEl.style.width = `${nw}px`;
+        customColWidths[colName] = nw;
       }
-
-      function onMouseUp() {
-        resizer.classList.remove("resizing");
-        document.removeEventListener("mousemove", onMouseMove);
-        document.removeEventListener("mouseup", onMouseUp);
+      function onUp() {
+        document.removeEventListener("mousemove", onMove);
+        document.removeEventListener("mouseup", onUp);
       }
-
-      document.addEventListener("mousemove", onMouseMove);
-      document.addEventListener("mouseup", onMouseUp);
+      document.addEventListener("mousemove", onMove);
+      document.addEventListener("mouseup", onUp);
     }
 
     function startRowResize(e, rowId) {
-      e.preventDefault();
-      e.stopPropagation();
-      const resizer = e.target;
-      resizer.classList.add("resizing");
-
+      e.preventDefault(); e.stopPropagation();
       const trEl = document.querySelector(`#mainGrid tr[data-rowid="${rowId}"]`);
       const startY = e.pageY;
-      const startHeight = trEl ? trEl.offsetHeight : 28;
-
-      function onMouseMove(moveEvent) {
-        const newHeight = Math.max(24, startHeight + (moveEvent.pageY - startY));
-        if (trEl) trEl.style.height = `${newHeight}px`;
-        customRowHeights[rowId] = newHeight;
+      const startH = trEl ? trEl.offsetHeight : 28;
+      function onMove(ev) {
+        const nh = Math.max(24, startH + (ev.pageY - startY));
+        if (trEl) trEl.style.height = `${nh}px`;
+        customRowHeights[rowId] = nh;
       }
-
-      function onMouseUp() {
-        resizer.classList.remove("resizing");
-        document.removeEventListener("mousemove", onMouseMove);
-        document.removeEventListener("mouseup", onMouseUp);
+      function onUp() {
+        document.removeEventListener("mousemove", onMove);
+        document.removeEventListener("mouseup", onUp);
       }
-
-      document.addEventListener("mousemove", onMouseMove);
-      document.addEventListener("mouseup", onMouseUp);
+      document.addEventListener("mousemove", onMove);
+      document.addEventListener("mouseup", onUp);
     }
 
     function handleCellKey(e, rIdx, cIdx) {
@@ -1441,16 +2076,11 @@
         e.target.blur();
         const table = document.getElementById("mainGrid");
         const nextRow = table.rows[rIdx + 2];
-        if (nextRow && nextRow.cells[cIdx + 1]) {
-          nextRow.cells[cIdx + 1].focus();
-        }
+        if (nextRow && nextRow.cells[cIdx + 1]) nextRow.cells[cIdx + 1].focus();
       }
     }
 
-    function switchSheet(sheetName) {
-      activeSheet = sheetName;
-      loadGrid();
-    }
+    function switchSheet(sheetName) { activeSheet = sheetName; loadGrid(); }
 
     function selectCell(td, cellRef, rowId, colName, rIdx, cIdx) {
       clearRangeSelection();
@@ -1467,36 +2097,15 @@
     }
 
     async function saveCell(rowId, colName, newValue) {
-      document.getElementById("statusLeft").innerText = "Saving...";
       const cleanVal = newValue.trim();
-
       const localRow = latestGridData.rows.find(r => r.id === rowId);
       if (localRow) localRow[colName] = cleanVal;
 
       await fetch("/api/update-cell", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          project_id: currentProjectId,
-          row_id: rowId,
-          column_name: colName,
-          new_value: cleanVal
-        })
+        body: JSON.stringify({ project_id: currentProjectId, row_id: rowId, column_name: colName, new_value: cleanVal })
       });
-
-      if (showTotals) {
-        const res = await fetch(`/api/grid/${currentProjectId}?sheet=${encodeURIComponent(activeSheet)}&include_totals=true`);
-        const data = await res.json();
-        latestGridData.totals = data.totals;
-        data.columns.forEach(col => {
-          const footCell = document.querySelector(`#mainGrid tfoot td[data-total-col="${col}"]`);
-          if (footCell) {
-            const val = data.totals[col];
-            footCell.innerText = val !== undefined && val !== null ? val.toLocaleString("en-IN", { maximumFractionDigits: 2 }) : "—";
-          }
-        });
-      }
-
       document.getElementById("statusLeft").innerText = `Saved to ${currentProjectId}.prow`;
     }
 
@@ -1507,7 +2116,7 @@
 
     async function deleteSelectedRow() {
       const targetRowId = selectedRowId || (selectedCell ? selectedCell.rowId : null);
-      if (!targetRowId) return alert("Click a Row number or any cell in the row you want to delete first.");
+      if (!targetRowId) return alert("Select a row first.");
       await fetch(`/api/delete-row/${currentProjectId}/${targetRowId}`, { method: "DELETE" });
       selectedCell = null;
       clearRangeSelection();
@@ -1516,7 +2125,7 @@
 
     async function addNewColumn() {
       const colName = document.getElementById("newColNameInput").value.trim();
-      if (!colName) return alert("Enter a column name first.");
+      if (!colName) return alert("Enter a column name.");
       await fetch("/api/add-column", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -1526,11 +2135,7 @@
       loadGrid();
     }
 
-    function applySort(dir) {
-      currentSortCol = document.getElementById("sortColSelect").value;
-      currentSortDir = dir;
-      loadGrid();
-    }
+    function applySort(dir) { currentSortCol = document.getElementById("sortColSelect").value; currentSortDir = dir; loadGrid(); }
 
     async function runColumnFormula() {
       const targetCol = document.getElementById("formulaTargetCol").value;
@@ -1538,26 +2143,12 @@
       const operator = document.getElementById("formulaOperator").value;
       const operandB = document.getElementById("formulaOperandB").value.trim();
       if (!operandB) return alert("Enter a number or column name.");
-
-      document.getElementById("statusLeft").innerText = "Calculating formula across all rows...";
       await fetch("/api/apply-formula", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          project_id: currentProjectId,
-          target_column: targetCol,
-          source_col_a: colA,
-          operator: operator,
-          operand_b: operandB
-        })
+        body: JSON.stringify({ project_id: currentProjectId, target_column: targetCol, source_col_a: colA, operator, operand_b: operandB })
       });
       loadGrid();
-    }
-
-    function setZoom(pct) {
-      currentZoom = pct;
-      document.getElementById("sheetArea").style.zoom = `${pct}%`;
-      document.getElementById("statusRight").innerText = `Zoom ${pct}%`;
     }
 
     function exportFile(type) {
