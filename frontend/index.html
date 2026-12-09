@@ -4,6 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>PulseRow — High-Speed Operational Grid</title>
+  <link rel="manifest" href="/manifest.json" />
+  <meta name="theme-color" content="#107c41" />
   <style>
     :root {
       --excel-green: #107c41;
@@ -52,6 +54,7 @@
       padding: 4px 18px 0;
       border-bottom: 1px solid var(--border-light);
       font-size: 13px;
+      overflow-x: auto;
     }
     .ribbon-tab {
       padding: 6px 13px;
@@ -60,6 +63,7 @@
       border-bottom: 2px solid transparent;
       font-weight: 500;
       user-select: none;
+      white-space: nowrap;
     }
     .ribbon-tab:hover { color: var(--excel-green); background: #f9fafb; }
     .ribbon-tab.active {
@@ -164,7 +168,7 @@
       border: none !important;
       font-size: 13px !important;
       padding: 3px 6px !important;
-      min-width: 140px;
+      min-width: 110px;
     }
 
     /* Simple Inline Find Box */
@@ -186,7 +190,7 @@
       background: transparent !important;
       padding: 3px 4px !important;
       font-size: 12.5px !important;
-      width: 165px;
+      width: 150px;
     }
     .find-count {
       font-size: 11px;
@@ -429,6 +433,7 @@
       border: 1px solid #cbd5e1;
       border-radius: 4px;
       color: #334155;
+      white-space: nowrap;
     }
 
     .statusbar {
@@ -464,10 +469,10 @@
   <div class="topbar">
     <div class="brand">
       <span class="brand-title">PULSEROW</span>
-      <span class="brand-badge">.PROW NATIVE ENGINE</span>
+      <span class="brand-badge">.PROW CLOUD ENGINE</span>
     </div>
     <div class="workspace-pill" id="workspacePill">
-      Workspace: <strong>book1.prow</strong> &bull; <span style="color:#107c41;">Ready</span>
+      Workspace: <strong>book1.prow</strong> &bull; <span style="color:#107c41;">Connecting...</span>
     </div>
   </div>
 
@@ -702,6 +707,16 @@
   </div>
 
   <script>
+    // Route all API calls directly to live Render backend for APK & Web builds
+    const API_BASE = "https://pulserow.onrender.com";
+    const _origFetch = window.fetch;
+    window.fetch = (url, opts) => {
+      if (typeof url === "string" && url.startsWith("/api/")) {
+        url = API_BASE + url;
+      }
+      return _origFetch(url, opts);
+    };
+
     let tempFilename = "";
     let currentProjectId = "book1";
     let activeSheet = "ALL";
@@ -724,6 +739,7 @@
     let customRowHeights = {};
 
     window.addEventListener("DOMContentLoaded", async () => {
+      document.getElementById("statusLeft").innerText = "Connecting to PulseRow Cloud Server...";
       await refreshWorkspaces();
       setActiveWorkspaceUI("book1");
       await loadGrid();
@@ -789,7 +805,7 @@
       }
     });
 
-    // --- SHEET MANAGEMENT (ADD, RENAME, DELETE) ---
+    // --- SHEET MANAGEMENT ---
     function openAddSheetModal() {
       document.getElementById("newSheetNameInput").value = "";
       document.getElementById("addSheetModal").classList.remove("hidden");
@@ -1065,7 +1081,7 @@
     function setActiveWorkspaceUI(pid, extraText = "") {
       currentProjectId = pid || "book1";
       document.getElementById("workspacePill").innerHTML =
-        `Workspace: <strong>${currentProjectId}.prow</strong> &bull; <span style="color:#107c41;">Auto-Saved</span>${extraText}`;
+        `Workspace: <strong>${currentProjectId}.prow</strong> &bull; <span style="color:#107c41;">Cloud Synced</span>${extraText}`;
     }
 
     function switchRibbon(tabKey) {
@@ -1293,7 +1309,6 @@
         kpiStrip.classList.add("hidden");
       }
 
-      // Render Bottom Sheet Tabs + "+" Add Sheet Button + Rename/Delete Controls
       const tabsBar = document.getElementById("sheetTabsBar");
       let tabsHtml = "";
       if (data.sheets.length > 1) {
@@ -1306,11 +1321,10 @@
       });
       tabsHtml += `<button class="sheet-tab add-sheet-btn" onclick="openAddSheetModal()" title="Add New Sheet">+</button>`;
 
-      // Right-side quick sheet controls (Rename / Delete active sheet)
       tabsHtml += `
         <div class="sheet-actions">
-          <button class="sheet-mini-btn" onclick="renameCurrentSheet()" title="Rename active sheet">✎ Rename Sheet</button>
-          ${data.sheets.length > 1 ? `<button class="sheet-mini-btn" style="color:#dc2626;" onclick="deleteCurrentSheet()" title="Delete active sheet">✕ Delete Sheet</button>` : ""}
+          <button class="sheet-mini-btn" onclick="renameCurrentSheet()" title="Rename active sheet">✎ Rename</button>
+          ${data.sheets.length > 1 ? `<button class="sheet-mini-btn" style="color:#dc2626;" onclick="deleteCurrentSheet()" title="Delete active sheet">✕ Delete</button>` : ""}
         </div>`;
       tabsBar.innerHTML = tabsHtml;
 
@@ -1547,7 +1561,11 @@
     }
 
     function exportFile(type) {
-      window.location.href = `/api/export-${type}/${currentProjectId}`;
+      window.location.href = `${API_BASE}/api/export-${type}/${currentProjectId}`;
+    }
+
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("/sw.js").catch(() => {});
     }
   </script>
 </body>
