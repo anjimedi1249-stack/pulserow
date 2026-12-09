@@ -1,0 +1,6 @@
+fastapi
+uvicorn
+openpyxl
+python-pptx
+python-multipart
+python-calamine

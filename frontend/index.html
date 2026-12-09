@@ -1,0 +1,1554 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PulseRow — High-Speed Operational Grid</title>
+  <style>
+    :root {
+      --excel-green: #107c41;
+      --excel-green-hover: #0b5c30;
+      --excel-green-light: #e6f4ea;
+      --excel-select-bg: #d9efe3;
+      --bg-app: #f3f4f6;
+      --bg-surface: #ffffff;
+      --border-grid: #d1d5db;
+      --border-light: #e5e7eb;
+      --text-main: #111827;
+      --text-muted: #6b7280;
+    }
+
+    * { box-sizing: border-box; font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, sans-serif; }
+    body { margin: 0; background: var(--bg-app); color: var(--text-main); display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+
+    /* Top Brand Bar */
+    .topbar {
+      background: var(--bg-surface);
+      padding: 8px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border-light);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-title { font-weight: 800; font-size: 16px; color: var(--excel-green); letter-spacing: 0.4px; }
+    .brand-badge {
+      background: #f1f5f9;
+      color: #334155;
+      border: 1px solid #cbd5e1;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 4px;
+    }
+    .workspace-pill { font-size: 12px; color: var(--text-muted); font-weight: 500; }
+    .workspace-pill strong { color: var(--text-main); }
+
+    /* Excel Ribbon Tabs */
+    .ribbon-tabs {
+      background: var(--bg-surface);
+      display: flex;
+      gap: 4px;
+      padding: 4px 18px 0;
+      border-bottom: 1px solid var(--border-light);
+      font-size: 13px;
+    }
+    .ribbon-tab {
+      padding: 6px 13px;
+      cursor: pointer;
+      color: #4b5563;
+      border-bottom: 2px solid transparent;
+      font-weight: 500;
+      user-select: none;
+    }
+    .ribbon-tab:hover { color: var(--excel-green); background: #f9fafb; }
+    .ribbon-tab.active {
+      color: var(--excel-green);
+      border-bottom-color: var(--excel-green);
+      font-weight: 700;
+    }
+
+    /* Action Toolbar Panels */
+    .toolbar-panel {
+      background: #f9fafb;
+      padding: 8px 18px;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+      border-bottom: 1px solid var(--border-grid);
+      min-height: 46px;
+    }
+    .tool-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding-right: 12px;
+      border-right: 1px solid var(--border-grid);
+    }
+    .tool-group:last-child { border-right: none; }
+
+    input[type="file"] { font-size: 12px; max-width: 210px; }
+    input[type="text"], input[type="number"], select {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      color: var(--text-main);
+      padding: 5px 9px;
+      border-radius: 4px;
+      font-size: 12.5px;
+      outline: none;
+    }
+    input[type="text"]:focus, input[type="number"]:focus, select:focus { border-color: var(--excel-green); }
+
+    button {
+      background: #ffffff;
+      color: #1f2937;
+      border: 1px solid #cbd5e1;
+      padding: 5px 11px;
+      border-radius: 4px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: 0.12s;
+    }
+    button:hover { background: #f1f5f9; }
+    button.primary {
+      background: var(--excel-green);
+      color: #ffffff;
+      border-color: var(--excel-green);
+    }
+    button.primary:hover { background: var(--excel-green-hover); }
+    button.active-toggle {
+      background: var(--excel-green-light);
+      color: var(--excel-green);
+      border-color: var(--excel-green);
+    }
+    button.danger { color: #dc2626; border-color: #fecaca; }
+    button.danger:hover { background: #fef2f2; }
+
+    /* Formula Bar + Clean Inline Finder */
+    .formula-bar {
+      background: var(--bg-surface);
+      padding: 5px 18px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border-bottom: 1px solid var(--border-grid);
+    }
+    .cell-ref {
+      width: 72px;
+      text-align: center;
+      font-weight: 600;
+      font-size: 12.5px;
+      background: #f9fafb;
+      border: 1px solid var(--border-grid);
+      padding: 4px;
+      border-radius: 3px;
+      color: #374151;
+    }
+    .fx-label {
+      font-style: italic;
+      font-family: Georgia, serif;
+      font-weight: bold;
+      color: #6b7280;
+      padding: 0 6px;
+      border-left: 1px solid var(--border-grid);
+      border-right: 1px solid var(--border-grid);
+      font-size: 13px;
+    }
+    .fx-input {
+      flex: 1;
+      border: none !important;
+      font-size: 13px !important;
+      padding: 3px 6px !important;
+      min-width: 140px;
+    }
+
+    /* Simple Inline Find Box */
+    .inline-finder {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 20px;
+      padding: 2px 8px 2px 10px;
+    }
+    .inline-finder:focus-within {
+      border-color: var(--excel-green);
+      background: #ffffff;
+    }
+    .inline-finder input {
+      border: none !important;
+      background: transparent !important;
+      padding: 3px 4px !important;
+      font-size: 12.5px !important;
+      width: 165px;
+    }
+    .find-count {
+      font-size: 11px;
+      color: #64748b;
+      font-weight: 600;
+      padding: 0 4px;
+    }
+    .finder-btn {
+      border: none;
+      background: transparent;
+      padding: 2px 6px;
+      font-size: 12px;
+      color: #334155;
+      border-radius: 12px;
+    }
+    .finder-btn:hover { background: #e2e8f0; }
+
+    /* KPI Summary Cards */
+    .kpi-strip {
+      display: flex;
+      gap: 10px;
+      padding: 8px 18px;
+      background: #f8fafc;
+      border-bottom: 1px solid var(--border-grid);
+      overflow-x: auto;
+    }
+    .kpi-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+      padding: 6px 14px;
+      min-width: 150px;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+    }
+    .kpi-card span { display: block; font-size: 11px; color: var(--text-muted); margin-bottom: 2px; }
+    .kpi-card strong { font-size: 15px; color: var(--text-main); font-weight: 700; }
+
+    /* Main Excel Spreadsheet Canvas */
+    .sheet-area {
+      flex: 1;
+      overflow: auto;
+      background: #ffffff;
+      position: relative;
+    }
+    table.excel-grid {
+      border-collapse: collapse;
+      table-layout: fixed;
+      width: max-content;
+      font-size: 13px;
+    }
+    table.excel-grid th, table.excel-grid td {
+      border: 1px solid #d1d5db;
+      padding: 5px 8px;
+      vertical-align: top;
+      overflow: hidden;
+    }
+
+    table.excel-grid.wrap-enabled td.data-cell {
+      white-space: pre-wrap;
+      word-wrap: break-word;
+      overflow-wrap: break-word;
+      word-break: break-word;
+      line-height: 1.38;
+    }
+    table.excel-grid:not(.wrap-enabled) td.data-cell {
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+
+    table.excel-grid thead th {
+      background: #f1f5f9;
+      color: #334155;
+      font-weight: 700;
+      text-align: center;
+      position: sticky;
+      top: 0;
+      z-index: 3;
+      border-bottom: 1px solid #cbd5e1;
+      font-size: 12px;
+      height: 28px;
+      user-select: none;
+      cursor: pointer;
+    }
+    table.excel-grid thead th:hover { background: #e2e8f0; }
+    table.excel-grid thead th.col-selected {
+      background: var(--excel-green) !important;
+      color: #ffffff !important;
+    }
+
+    .col-resizer {
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 6px;
+      height: 100%;
+      cursor: col-resize;
+      user-select: none;
+    }
+    .col-resizer:hover, .col-resizer.resizing { background: var(--excel-green); }
+
+    td.row-num, th.corner-cell {
+      background: #f1f5f9;
+      color: #64748b;
+      text-align: center !important;
+      vertical-align: middle !important;
+      width: 56px !important;
+      min-width: 56px !important;
+      max-width: 56px !important;
+      font-size: 12px;
+      position: sticky;
+      left: 0;
+      z-index: 2;
+      user-select: none;
+      cursor: pointer;
+    }
+    td.row-num:hover { background: #e2e8f0; }
+    td.row-num.row-selected {
+      background: var(--excel-green) !important;
+      color: #ffffff !important;
+      font-weight: 700;
+    }
+    th.corner-cell { z-index: 4; }
+
+    td.col-range-selected {
+      background: var(--excel-select-bg) !important;
+      border-top: 1px solid #9ca3af !important;
+      border-bottom: 1px solid #9ca3af !important;
+      border-left: 2px solid var(--excel-green) !important;
+      border-right: 2px solid var(--excel-green) !important;
+    }
+    td.row-range-selected {
+      background: var(--excel-select-bg) !important;
+      border-left: 1px solid #9ca3af !important;
+      border-right: 1px solid #9ca3af !important;
+      border-top: 2px solid var(--excel-green) !important;
+      border-bottom: 2px solid var(--excel-green) !important;
+    }
+
+    td.find-match { background: #fef08a !important; }
+    td.find-active {
+      background: #fde047 !important;
+      outline: 2px solid #ca8a04 !important;
+      outline-offset: -2px;
+      font-weight: 700;
+    }
+
+    table.excel-grid tfoot td {
+      position: sticky;
+      bottom: 0;
+      z-index: 3;
+      background: #f8fafc;
+      border-top: 2px solid var(--excel-green);
+      border-bottom: 1px solid #cbd5e1;
+      font-weight: 700;
+      color: #0f172a;
+      height: 31px;
+      vertical-align: middle;
+    }
+    table.excel-grid tfoot td.total-label {
+      background: #e6f4ea;
+      color: var(--excel-green);
+      text-align: center;
+      left: 0;
+      z-index: 4;
+      font-size: 11.5px;
+    }
+    table.excel-grid tfoot td.total-val {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      color: var(--excel-green);
+    }
+
+    .row-resizer {
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      width: 100%;
+      height: 5px;
+      cursor: row-resize;
+      user-select: none;
+    }
+    .row-resizer:hover, .row-resizer.resizing { background: var(--excel-green); }
+
+    td.num-cell { text-align: right; font-variant-numeric: tabular-nums; }
+    td[contenteditable="true"] { cursor: cell; }
+    td[contenteditable="true"]:focus {
+      outline: 2px solid var(--excel-green);
+      outline-offset: -2px;
+      background: var(--excel-green-light);
+    }
+
+    /* Bottom Sheet Tabs Bar */
+    .sheet-tabs-bar {
+      background: #f1f5f9;
+      border-top: 1px solid var(--border-grid);
+      padding: 0 18px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      height: 34px;
+      overflow-x: auto;
+    }
+    .sheet-tab {
+      padding: 5px 14px;
+      font-size: 12.5px;
+      cursor: pointer;
+      color: #475569;
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid transparent;
+      height: 100%;
+      white-space: nowrap;
+    }
+    .sheet-tab:hover { background: #e2e8f0; }
+    .sheet-tab.active {
+      background: #ffffff;
+      color: var(--excel-green);
+      font-weight: 700;
+      border-bottom: 2px solid var(--excel-green);
+      border-left: 1px solid var(--border-grid);
+      border-right: 1px solid var(--border-grid);
+    }
+    .add-sheet-btn {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--excel-green);
+      padding: 2px 11px;
+      border-radius: 4px;
+    }
+    .sheet-actions {
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .sheet-mini-btn {
+      padding: 2px 8px;
+      font-size: 11px;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 4px;
+      color: #334155;
+    }
+
+    .statusbar {
+      background: #ffffff;
+      border-top: 1px solid var(--border-light);
+      padding: 4px 18px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: #4b5563;
+    }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.48);
+      display: flex; align-items: center; justify-content: center; z-index: 50;
+    }
+    .modal-card {
+      background: #ffffff; border-radius: 8px; padding: 20px; width: 450px; max-width: 92vw;
+      box-shadow: 0 12px 28px rgba(0,0,0,0.18); border: 1px solid #cbd5e1;
+    }
+    .modal-card.wide { width: 820px; }
+    .modal-card h3 { margin: 0 0 10px; color: var(--excel-green); font-size: 16px; }
+    .modal-field { margin-bottom: 12px; }
+    .modal-field label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 4px; color: #374151; }
+    .modal-field input { width: 100%; }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+  <!-- TOP BRAND HEADER -->
+  <div class="topbar">
+    <div class="brand">
+      <span class="brand-title">PULSEROW</span>
+      <span class="brand-badge">.PROW NATIVE ENGINE</span>
+    </div>
+    <div class="workspace-pill" id="workspacePill">
+      Workspace: <strong>book1.prow</strong> &bull; <span style="color:#107c41;">Ready</span>
+    </div>
+  </div>
+
+  <!-- INTERACTIVE RIBBON TABS -->
+  <div class="ribbon-tabs">
+    <div class="ribbon-tab" data-tab="file" onclick="switchRibbon('file')">File</div>
+    <div class="ribbon-tab active" data-tab="home" onclick="switchRibbon('home')">Home</div>
+    <div class="ribbon-tab" data-tab="import" onclick="switchRibbon('import')">Import & Convert</div>
+    <div class="ribbon-tab" data-tab="datatools" onclick="switchRibbon('datatools')">Data Tools</div>
+    <div class="ribbon-tab" data-tab="formulas" onclick="switchRibbon('formulas')">Formulas</div>
+    <div class="ribbon-tab" data-tab="view" onclick="switchRibbon('view')">View</div>
+    <div class="ribbon-tab" data-tab="exports" onclick="switchRibbon('exports')">Exports</div>
+  </div>
+
+  <!-- RIBBON PANELS -->
+  <div class="toolbar-panel hidden" id="ribbon-file">
+    <div class="tool-group">
+      <button class="primary" onclick="openNewFileModal()">📄 + New Blank Grid</button>
+      <button onclick="openSaveAsModal()">💾 Save As (.prow)</button>
+    </div>
+    <div class="tool-group">
+      <label style="font-size:12px; font-weight:600;">Open Saved .prow:</label>
+      <select id="savedWorkspacesSelect" onchange="openSelectedWorkspace()">
+        <option value="">-- Select Workspace --</option>
+      </select>
+      <button onclick="refreshWorkspaces()">↻ Refresh</button>
+    </div>
+    <div class="tool-group">
+      <button onclick="switchRibbon('import')">📥 Import Excel (.xlsx)</button>
+    </div>
+  </div>
+
+  <div class="toolbar-panel" id="ribbon-home">
+    <div class="tool-group">
+      <button class="primary" onclick="addNewRow()">+ Add Row</button>
+      <button class="danger" onclick="deleteSelectedRow()">🗑 Delete Row</button>
+    </div>
+    <div class="tool-group">
+      <button onclick="openAddSheetModal()">📑 + New Sheet</button>
+    </div>
+    <div class="tool-group">
+      <button onclick="copyCurrentSelection()">📋 Copy</button>
+      <button onclick="pasteFromClipboardButton()">📥 Paste</button>
+    </div>
+    <div class="tool-group">
+      <button id="toggleTotalsBtn" onclick="toggleTotalsMode()">Σ Show Totals: OFF</button>
+    </div>
+    <div class="tool-group">
+      <input type="text" id="newColNameInput" placeholder="New column..." style="width:120px;" />
+      <button onclick="addNewColumn()">+ Add Col</button>
+    </div>
+    <div class="tool-group">
+      <button id="wrapTextBtn" class="active-toggle" onclick="toggleWrapText()">↩ Wrap: ON</button>
+      <button onclick="resetGridSizes()">↔↕ Reset</button>
+    </div>
+  </div>
+
+  <div class="toolbar-panel hidden" id="ribbon-import">
+    <div class="tool-group">
+      <input type="file" id="excelFile" accept=".xlsx" />
+      <button class="primary" onclick="previewExcel()">Step 1: Inspect & Import Excel</button>
+    </div>
+  </div>
+
+  <div class="toolbar-panel hidden" id="ribbon-datatools">
+    <div class="tool-group">
+      <input type="text" id="searchInput" placeholder="Filter all rows in database..." onkeyup="loadGrid()" style="width:200px;" />
+      <button onclick="document.getElementById('searchInput').value=''; loadGrid();">Show All</button>
+    </div>
+    <div class="tool-group">
+      <label style="font-size:12px;">Sort Column:</label>
+      <select id="sortColSelect"></select>
+      <button onclick="applySort('ASC')">↑ A–Z / Low–High</button>
+      <button onclick="applySort('DESC')">↓ Z–A / High–Low</button>
+    </div>
+  </div>
+
+  <div class="toolbar-panel hidden" id="ribbon-formulas">
+    <div class="tool-group">
+      <button onclick="toggleTotalsMode()">Σ Show / Hide Bottom Totals</button>
+    </div>
+    <div class="tool-group">
+      <label style="font-size:12px; font-weight:600;">Set Column:</label>
+      <select id="formulaTargetCol"></select>
+      <span style="font-weight:bold;">=</span>
+      <select id="formulaColA"></select>
+      <select id="formulaOperator">
+        <option value="*">× (Multiply)</option>
+        <option value="+">+ (Add)</option>
+        <option value="-">− (Subtract)</option>
+        <option value="/">÷ (Divide)</option>
+        <option value="pct">% (Percentage of)</option>
+      </select>
+      <input type="text" id="formulaOperandB" placeholder="Number or Col Name (e.g. 0.04)" style="width:175px;" />
+      <button class="primary" onclick="runColumnFormula()">⚡ Apply to All Rows</button>
+    </div>
+  </div>
+
+  <div class="toolbar-panel hidden" id="ribbon-view">
+    <div class="tool-group">
+      <button onclick="toggleTotalsMode()">Σ Toggle Totals Row & KPI Cards</button>
+      <button onclick="setZoom(90)">Zoom 90%</button>
+      <button onclick="setZoom(100)">Zoom 100%</button>
+      <button onclick="setZoom(115)">Zoom 115%</button>
+    </div>
+  </div>
+
+  <div class="toolbar-panel hidden" id="ribbon-exports">
+    <div class="tool-group">
+      <button class="primary" onclick="exportFile('xlsx')">⬇ Download Clean .XLSX (Excel)</button>
+      <button onclick="exportFile('pptx')">📊 Generate Executive .PPTX Deck</button>
+    </div>
+  </div>
+
+  <!-- FORMULA BAR + SIMPLE INLINE FINDER -->
+  <div class="formula-bar">
+    <div class="cell-ref" id="activeCellRef">A1</div>
+    <div class="fx-label">fx</div>
+    <input type="text" class="fx-input" id="formulaInput" placeholder="Cell value..." onchange="commitFormulaBar()" />
+
+    <div class="inline-finder" title="Find place, product, or value (Ctrl+F)">
+      <span style="font-size:12px; color:#64748b;">🔍</span>
+      <input type="text" id="findInput" placeholder="Find in sheet..." oninput="runFindInGrid()" onkeydown="handleFindKey(event)" />
+      <span class="find-count hidden" id="findCountLabel">0/0</span>
+      <button class="finder-btn hidden" id="findPrevBtn" onclick="stepFind(-1)" title="Previous (Shift+Enter)">↑</button>
+      <button class="finder-btn hidden" id="findNextBtn" onclick="stepFind(1)" title="Next (Enter)">↓</button>
+      <button class="finder-btn hidden" id="findClearBtn" onclick="clearFind()" title="Clear (Esc)">✕</button>
+    </div>
+  </div>
+
+  <!-- KPI SUMMARY CARDS -->
+  <div id="kpiStrip" class="kpi-strip hidden"></div>
+
+  <!-- MAIN EXCEL SPREADSHEET GRID -->
+  <div class="sheet-area" id="sheetArea">
+    <table class="excel-grid wrap-enabled" id="mainGrid"></table>
+  </div>
+
+  <!-- BOTTOM SHEET TABS -->
+  <div class="sheet-tabs-bar" id="sheetTabsBar">
+    <button class="sheet-tab active">Sheet1</button>
+    <button class="sheet-tab add-sheet-btn" onclick="openAddSheetModal()" title="Add New Sheet">+</button>
+  </div>
+
+  <!-- BOTTOM STATUS BAR -->
+  <div class="statusbar">
+    <div id="statusLeft">Ready</div>
+    <div id="statusRight">Zoom 100%</div>
+  </div>
+
+  <!-- MODAL: ADD NEW SHEET TAB -->
+  <div id="addSheetModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <h3>Add New Sheet Tab</h3>
+      <div class="modal-field">
+        <label>Sheet Name (leave blank for automatic Sheet2, Sheet3...)</label>
+        <input type="text" id="newSheetNameInput" placeholder="e.g. February_Sales or Tomato_Ledger" />
+      </div>
+      <div class="modal-field">
+        <label>Starting Blank Rows</label>
+        <input type="number" id="newSheetRowsInput" value="30" min="1" max="500" />
+      </div>
+      <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:16px;">
+        <button onclick="closeAddSheetModal()">Cancel</button>
+        <button class="primary" onclick="confirmAddSheet()">+ Create Sheet</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: EXCEL IMPORT PREVIEW -->
+  <div id="importPreviewModal" class="modal-backdrop hidden">
+    <div class="modal-card wide">
+      <h3>Import Excel (.xlsx) into Native .prow Format</h3>
+      <p style="font-size:12.5px; color:#374151; margin:0 0 10px;">
+        <strong>Detected Sheets:</strong> <span id="detectedSheets" style="color:#107c41; font-weight:700;"></span> — 
+        Click the row that contains your column headers:
+      </p>
+      <div style="max-height:240px; overflow:auto; border:1px solid #cbd5e1; margin-bottom:14px;">
+        <table class="excel-grid" id="previewTable"></table>
+      </div>
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+        <div style="display:flex; align-items:center; gap:8px;">
+          <label style="font-size:12px; font-weight:600;">Header Row #:</label>
+          <input type="number" id="headerRowInput" value="1" min="1" max="15" style="width:60px;" />
+          <label style="font-size:12px; font-weight:600;">Save As (.prow):</label>
+          <input type="text" id="projectNameInput" value="mandi_ledger" style="width:160px;" />
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button onclick="closeImportModal()">Cancel</button>
+          <button class="primary" id="convertConfirmBtn" onclick="convertToProw()">✓ Convert to .prow & Launch</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: NEW BLANK .PROW FILE -->
+  <div id="newFileModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <h3>Create New PulseRow (.prow) Grid</h3>
+      <div class="modal-field">
+        <label>File Name</label>
+        <input type="text" id="newFileName" value="sheet_2026" placeholder="e.g. tomato_ledger" />
+      </div>
+      <div class="modal-field">
+        <label>Column Headers (leave blank for standard A–Z Excel grid)</label>
+        <input type="text" id="newFileCols" placeholder="e.g. Date, Farmer, Crop, Crates, Weight, Rate, Amount" />
+      </div>
+      <div class="modal-field">
+        <label>Starting Rows</label>
+        <input type="number" id="newFileRows" value="50" min="1" max="500" />
+      </div>
+      <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:16px;">
+        <button onclick="closeNewFileModal()">Cancel</button>
+        <button class="primary" onclick="createNewFile()">Create & Open</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: SAVE AS .PROW FILE -->
+  <div id="saveAsModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <h3>Save Spreadsheet As (.prow)</h3>
+      <div class="modal-field">
+        <label>New File Name</label>
+        <input type="text" id="saveAsFileName" placeholder="e.g. karimnagar_mandi_dec9" />
+      </div>
+      <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:16px;">
+        <button onclick="closeSaveAsModal()">Cancel</button>
+        <button class="primary" onclick="confirmSaveAs()">Save File</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let tempFilename = "";
+    let currentProjectId = "book1";
+    let activeSheet = "ALL";
+    let currentSortCol = "";
+    let currentSortDir = "ASC";
+    let selectedCell = null;
+    let currentZoom = 100;
+    let wrapEnabled = true;
+    let showTotals = false;
+
+    let selectionMode = null;
+    let selectedColName = null;
+    let selectedRowId = null;
+    let latestGridData = { columns: [], sheets: [], rows: [], totals: {} };
+
+    let findMatches = [];
+    let currentMatchIdx = -1;
+
+    let customColWidths = {};
+    let customRowHeights = {};
+
+    window.addEventListener("DOMContentLoaded", async () => {
+      await refreshWorkspaces();
+      setActiveWorkspaceUI("book1");
+      await loadGrid();
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "f") {
+        e.preventDefault();
+        const inp = document.getElementById("findInput");
+        inp.focus();
+        inp.select();
+        return;
+      }
+      if (e.key === "Escape" && document.activeElement === document.getElementById("findInput")) {
+        clearFind();
+        document.getElementById("findInput").blur();
+        return;
+      }
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "c") {
+        const activeEl = document.activeElement;
+        const isEditingText = activeEl && activeEl.getAttribute("contenteditable") === "true" && window.getSelection().toString().length > 0;
+        if (!isEditingText && selectionMode) {
+          e.preventDefault();
+          copyCurrentSelection();
+        }
+      }
+    });
+
+    document.addEventListener("paste", async (e) => {
+      if (!selectedCell) return;
+      const rawText = (e.clipboardData || window.clipboardData).getData("text");
+      if (!rawText || (!rawText.includes("\n") && !rawText.includes("\t"))) return;
+
+      e.preventDefault();
+      const lines = rawText.replace(/\r\n/g, "\n").replace(/\r/g, "\n").split("\n");
+      if (lines.length > 1 && lines[lines.length - 1] === "") lines.pop();
+
+      const startR = selectedCell.rIdx;
+      const startC = selectedCell.cIdx;
+      const updates = [];
+
+      lines.forEach((line, rOffset) => {
+        const targetRow = latestGridData.rows[startR + rOffset];
+        if (!targetRow) return;
+        line.split("\t").forEach((val, cOffset) => {
+          const targetCol = latestGridData.columns[startC + cOffset];
+          if (!targetCol) return;
+          const cleanVal = val.trim();
+          targetRow[targetCol] = cleanVal;
+          updates.push({ row_id: targetRow.id, column_name: targetCol, new_value: cleanVal });
+        });
+      });
+
+      if (updates.length > 0) {
+        document.getElementById("statusLeft").innerText = `Pasting ${updates.length} cells...`;
+        await fetch("/api/batch-update", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ project_id: currentProjectId, updates })
+        });
+        await loadGrid();
+        document.getElementById("statusLeft").innerText = `✓ Pasted ${updates.length} cells!`;
+      }
+    });
+
+    // --- SHEET MANAGEMENT (ADD, RENAME, DELETE) ---
+    function openAddSheetModal() {
+      document.getElementById("newSheetNameInput").value = "";
+      document.getElementById("addSheetModal").classList.remove("hidden");
+      document.getElementById("newSheetNameInput").focus();
+    }
+    function closeAddSheetModal() {
+      document.getElementById("addSheetModal").classList.add("hidden");
+    }
+
+    async function confirmAddSheet() {
+      const sheetName = document.getElementById("newSheetNameInput").value.trim();
+      const initialRows = parseInt(document.getElementById("newSheetRowsInput").value) || 30;
+
+      const res = await fetch("/api/add-sheet", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          project_id: currentProjectId,
+          sheet_name: sheetName,
+          initial_rows: initialRows
+        })
+      });
+      const data = await res.json();
+      if (!res.ok) return alert(data.detail || "Could not create sheet");
+
+      closeAddSheetModal();
+      activeSheet = data.sheet_name;
+      await loadGrid();
+      document.getElementById("statusLeft").innerText = `✓ Created and switched to sheet "${data.sheet_name}"`;
+    }
+
+    async function renameCurrentSheet(oldName) {
+      const target = oldName || (activeSheet !== "ALL" ? activeSheet : latestGridData.sheets[0]);
+      if (!target) return;
+      const newName = prompt(`Rename sheet "${target}" to:`, target);
+      if (!newName || newName.trim() === "" || newName.trim() === target) return;
+
+      const res = await fetch("/api/rename-sheet", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          project_id: currentProjectId,
+          old_name: target,
+          new_name: newName.trim()
+        })
+      });
+      const data = await res.json();
+      if (!res.ok) return alert(data.detail || "Could not rename sheet");
+
+      if (activeSheet === target) activeSheet = data.sheet_name;
+      await loadGrid();
+      document.getElementById("statusLeft").innerText = `✓ Renamed sheet to "${data.sheet_name}"`;
+    }
+
+    async function deleteCurrentSheet() {
+      const target = activeSheet !== "ALL" ? activeSheet : latestGridData.sheets[0];
+      if (!target) return;
+      if (!confirm(`Delete sheet "${target}" and all rows inside it?`)) return;
+
+      const res = await fetch(`/api/delete-sheet/${currentProjectId}/${encodeURIComponent(target)}`, {
+        method: "DELETE"
+      });
+      const data = await res.json();
+      if (!res.ok) return alert(data.detail || "Could not delete sheet");
+
+      activeSheet = "ALL";
+      await loadGrid();
+      document.getElementById("statusLeft").innerText = `Deleted sheet "${target}"`;
+    }
+
+    // --- SIMPLE INLINE FINDER ---
+    function setFinderControlsVisible(visible) {
+      ["findCountLabel", "findPrevBtn", "findNextBtn", "findClearBtn"].forEach(id => {
+        document.getElementById(id).classList.toggle("hidden", !visible);
+      });
+    }
+
+    function clearFind() {
+      document.getElementById("findInput").value = "";
+      document.querySelectorAll(".find-match, .find-active").forEach(el => {
+        el.classList.remove("find-match", "find-active");
+      });
+      findMatches = [];
+      currentMatchIdx = -1;
+      setFinderControlsVisible(false);
+      document.getElementById("statusLeft").innerText = "Ready";
+    }
+
+    function runFindInGrid() {
+      const query = document.getElementById("findInput").value.trim().toLowerCase();
+      document.querySelectorAll(".find-match, .find-active").forEach(el => {
+        el.classList.remove("find-match", "find-active");
+      });
+      findMatches = [];
+      currentMatchIdx = -1;
+
+      if (!query) {
+        setFinderControlsVisible(false);
+        return;
+      }
+
+      setFinderControlsVisible(true);
+      document.querySelectorAll("#mainGrid td.data-cell").forEach(td => {
+        if (td.innerText.toLowerCase().includes(query)) {
+          td.classList.add("find-match");
+          findMatches.push(td);
+        }
+      });
+
+      if (findMatches.length > 0) {
+        currentMatchIdx = 0;
+        highlightActiveFindMatch();
+      } else {
+        document.getElementById("findCountLabel").innerText = "0/0";
+      }
+    }
+
+    function stepFind(delta) {
+      if (findMatches.length === 0) return;
+      currentMatchIdx = (currentMatchIdx + delta + findMatches.length) % findMatches.length;
+      highlightActiveFindMatch();
+    }
+
+    function highlightActiveFindMatch() {
+      document.querySelectorAll(".find-active").forEach(el => el.classList.remove("find-active"));
+      const td = findMatches[currentMatchIdx];
+      if (!td) return;
+      td.classList.add("find-active");
+      td.scrollIntoView({ behavior: "smooth", block: "center", inline: "center" });
+      document.getElementById("findCountLabel").innerText = `${currentMatchIdx + 1}/${findMatches.length}`;
+    }
+
+    function handleFindKey(e) {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        stepFind(e.shiftKey ? -1 : 1);
+      }
+    }
+
+    // --- COLUMN & ROW SELECTION ---
+    function clearRangeSelection() {
+      selectionMode = null;
+      selectedColName = null;
+      selectedRowId = null;
+      document.querySelectorAll(".col-selected, .row-selected, .col-range-selected, .row-range-selected").forEach(el => {
+        el.classList.remove("col-selected", "row-selected", "col-range-selected", "row-range-selected");
+      });
+    }
+
+    function selectEntireColumn(colName) {
+      clearRangeSelection();
+      selectionMode = "col";
+      selectedColName = colName;
+
+      const th = document.querySelector(`#mainGrid thead th[data-col="${colName}"]`);
+      if (th) th.classList.add("col-selected");
+
+      document.querySelectorAll(`#mainGrid td[data-col="${colName}"]`).forEach(td => {
+        td.classList.add("col-range-selected");
+      });
+
+      document.getElementById("activeCellRef").innerText = `Col ${colName}`;
+      document.getElementById("formulaInput").value = `Column ${colName} selected (${latestGridData.rows.length} rows)`;
+      document.getElementById("statusLeft").innerText = `Column ${colName} selected — Press Ctrl+C to copy`;
+    }
+
+    function selectEntireRow(rowId, displayNum) {
+      clearRangeSelection();
+      selectionMode = "row";
+      selectedRowId = rowId;
+
+      const tr = document.querySelector(`#mainGrid tr[data-rowid="${rowId}"]`);
+      if (tr) {
+        const rowNumCell = tr.querySelector("td.row-num");
+        if (rowNumCell) rowNumCell.classList.add("row-selected");
+        tr.querySelectorAll("td.data-cell").forEach(td => td.classList.add("row-range-selected"));
+      }
+
+      document.getElementById("activeCellRef").innerText = `Row ${displayNum}`;
+      document.getElementById("formulaInput").value = `Row ${displayNum} selected`;
+      document.getElementById("statusLeft").innerText = `Row ${displayNum} selected — Press Ctrl+C to copy`;
+    }
+
+    async function copyTextSafe(text) {
+      try {
+        await navigator.clipboard.writeText(text);
+        return true;
+      } catch (err) {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        const ok = document.execCommand("copy");
+        document.body.removeChild(ta);
+        return ok;
+      }
+    }
+
+    async function copyCurrentSelection() {
+      let textToCopy = "";
+      let label = "";
+
+      if (selectionMode === "col" && selectedColName) {
+        const vals = latestGridData.rows.map(r => (r[selectedColName] ?? "").toString());
+        while (vals.length > 0 && vals[vals.length - 1].trim() === "") vals.pop();
+        textToCopy = vals.join("\n");
+        label = `Column ${selectedColName} (${vals.length} rows)`;
+      } else if (selectionMode === "row" && selectedRowId !== null) {
+        const rowObj = latestGridData.rows.find(r => r.id === selectedRowId);
+        if (rowObj) {
+          const vals = latestGridData.columns.map(c => (rowObj[c] ?? "").toString());
+          while (vals.length > 0 && vals[vals.length - 1].trim() === "") vals.pop();
+          textToCopy = vals.join("\t");
+          label = `Row (${vals.length} cells)`;
+        }
+      } else if (selectedCell) {
+        textToCopy = selectedCell.td.innerText;
+        label = `Cell ${document.getElementById("activeCellRef").innerText}`;
+      } else {
+        return alert("Click any Column header (A, B...) or Row number (1, 2...) first.");
+      }
+
+      await copyTextSafe(textToCopy);
+      document.getElementById("statusLeft").innerText = `✓ Copied ${label}!`;
+    }
+
+    async function pasteFromClipboardButton() {
+      if (!selectedCell) return alert("Click the target cell where you want to paste first.");
+      try {
+        const rawText = await navigator.clipboard.readText();
+        if (!rawText) return;
+        const lines = rawText.replace(/\r\n/g, "\n").replace(/\r/g, "\n").split("\n");
+        if (lines.length > 1 && lines[lines.length - 1] === "") lines.pop();
+
+        const updates = [];
+        lines.forEach((line, rOffset) => {
+          const targetRow = latestGridData.rows[selectedCell.rIdx + rOffset];
+          if (!targetRow) return;
+          line.split("\t").forEach((val, cOffset) => {
+            const targetCol = latestGridData.columns[selectedCell.cIdx + cOffset];
+            if (!targetCol) return;
+            updates.push({ row_id: targetRow.id, column_name: targetCol, new_value: val.trim() });
+          });
+        });
+
+        if (updates.length > 0) {
+          await fetch("/api/batch-update", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ project_id: currentProjectId, updates })
+          });
+          await loadGrid();
+          document.getElementById("statusLeft").innerText = `✓ Pasted ${updates.length} cells!`;
+        }
+      } catch (e) {
+        alert("Press Ctrl+V on your keyboard to paste directly into the selected cell.");
+      }
+    }
+
+    function toggleTotalsMode() {
+      showTotals = !showTotals;
+      const btn1 = document.getElementById("toggleTotalsBtn");
+      if (btn1) {
+        btn1.classList.toggle("active-toggle", showTotals);
+        btn1.innerText = showTotals ? "Σ Show Totals: ON" : "Σ Show Totals: OFF";
+      }
+      loadGrid();
+    }
+
+    function setActiveWorkspaceUI(pid, extraText = "") {
+      currentProjectId = pid || "book1";
+      document.getElementById("workspacePill").innerHTML =
+        `Workspace: <strong>${currentProjectId}.prow</strong> &bull; <span style="color:#107c41;">Auto-Saved</span>${extraText}`;
+    }
+
+    function switchRibbon(tabKey) {
+      document.querySelectorAll(".ribbon-tab").forEach(el => {
+        el.classList.toggle("active", el.dataset.tab === tabKey);
+      });
+      document.querySelectorAll(".toolbar-panel").forEach(panel => {
+        panel.classList.add("hidden");
+      });
+      const activePanel = document.getElementById(`ribbon-${tabKey}`);
+      if (activePanel) activePanel.classList.remove("hidden");
+    }
+
+    function toggleWrapText() {
+      wrapEnabled = !wrapEnabled;
+      const grid = document.getElementById("mainGrid");
+      const btn = document.getElementById("wrapTextBtn");
+      grid.classList.toggle("wrap-enabled", wrapEnabled);
+      btn.classList.toggle("active-toggle", wrapEnabled);
+      btn.innerText = wrapEnabled ? "↩ Wrap: ON" : "↩ Wrap: OFF";
+    }
+
+    function resetGridSizes() {
+      customColWidths = {};
+      customRowHeights = {};
+      loadGrid();
+    }
+
+    function openNewFileModal() { document.getElementById("newFileModal").classList.remove("hidden"); }
+    function closeNewFileModal() { document.getElementById("newFileModal").classList.add("hidden"); }
+    function closeImportModal() { document.getElementById("importPreviewModal").classList.add("hidden"); }
+    function openSaveAsModal() {
+      document.getElementById("saveAsFileName").value = currentProjectId === "book1" ? "" : currentProjectId;
+      document.getElementById("saveAsModal").classList.remove("hidden");
+    }
+    function closeSaveAsModal() { document.getElementById("saveAsModal").classList.add("hidden"); }
+
+    async function refreshWorkspaces() {
+      const res = await fetch("/api/workspaces");
+      const data = await res.json();
+      const sel = document.getElementById("savedWorkspacesSelect");
+      sel.innerHTML = `<option value="">-- Open Saved .prow (${data.workspaces.length}) --</option>`;
+      data.workspaces.forEach(w => {
+        const opt = document.createElement("option");
+        opt.value = w.project_id;
+        opt.textContent = `${w.filename} (${w.size_kb} KB)`;
+        if (w.project_id === currentProjectId) opt.selected = true;
+        sel.appendChild(opt);
+      });
+    }
+
+    async function openSelectedWorkspace() {
+      const pid = document.getElementById("savedWorkspacesSelect").value;
+      if (!pid) return;
+      activeSheet = "ALL";
+      setActiveWorkspaceUI(pid);
+      await loadGrid();
+      switchRibbon("home");
+    }
+
+    async function createNewFile() {
+      const name = document.getElementById("newFileName").value.trim() || "sheet_2026";
+      const cols = document.getElementById("newFileCols").value.split(",").map(s => s.trim()).filter(Boolean);
+      const rows = parseInt(document.getElementById("newFileRows").value) || 50;
+
+      const res = await fetch("/api/create-new", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ project_name: name, columns: cols, initial_rows: rows })
+      });
+      const data = await res.json();
+
+      closeNewFileModal();
+      activeSheet = "ALL";
+      setActiveWorkspaceUI(data.project_id);
+      await refreshWorkspaces();
+      await loadGrid();
+      switchRibbon("home");
+    }
+
+    async function confirmSaveAs() {
+      const newName = document.getElementById("saveAsFileName").value.trim();
+      if (!newName) return alert("Enter a file name first.");
+
+      const res = await fetch("/api/save-as", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ source_project_id: currentProjectId, new_project_name: newName })
+      });
+      const data = await res.json();
+
+      closeSaveAsModal();
+      setActiveWorkspaceUI(data.project_id);
+      await refreshWorkspaces();
+      document.getElementById("statusLeft").innerText = `Saved as ${data.file_created}`;
+    }
+
+    function colLetter(index) {
+      let s = "";
+      while (index >= 0) {
+        s = String.fromCharCode((index % 26) + 65) + s;
+        index = Math.floor(index / 26) - 1;
+      }
+      return s;
+    }
+
+    function isNumericStr(val) {
+      if (val === null || val === undefined || val === "") return false;
+      return !isNaN(Number(String(val).replace(/,/g, "")));
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+    }
+
+    async function previewExcel() {
+      const fileInput = document.getElementById("excelFile");
+      if (!fileInput.files.length) return alert("Select an .xlsx file first.");
+
+      document.getElementById("statusLeft").innerText = "Inspecting Excel workbook structure...";
+      const formData = new FormData();
+      formData.append("file", fileInput.files[0]);
+
+      const res = await fetch("/api/preview-excel", { method: "POST", body: formData });
+      const data = await res.json();
+
+      tempFilename = data.temp_filename;
+      document.getElementById("detectedSheets").innerText = data.sheets.join(", ");
+
+      const table = document.getElementById("previewTable");
+      table.innerHTML = "";
+      data.preview.forEach(r => {
+        const tr = document.createElement("tr");
+        tr.style.cursor = "pointer";
+        tr.onclick = () => {
+          document.getElementById("headerRowInput").value = r.row_num;
+        };
+        tr.innerHTML = `<td class="row-num">${r.row_num}</td>` + r.cells.map(c => `<td>${escapeHtml(c)}</td>`).join("");
+        table.appendChild(tr);
+      });
+
+      document.getElementById("importPreviewModal").classList.remove("hidden");
+      document.getElementById("statusLeft").innerText = "Select your header row in the popup and click Convert.";
+    }
+
+    async function convertToProw() {
+      if (!tempFilename) return alert("Select an Excel file first.");
+      const headerRow = document.getElementById("headerRowInput").value;
+      const projectName = document.getElementById("projectNameInput").value || "mandi_ledger";
+
+      const btn = document.getElementById("convertConfirmBtn");
+      btn.disabled = true;
+      btn.innerText = "⏳ Converting...";
+      document.getElementById("statusLeft").innerText = "Fast-converting Excel sheets into native .prow...";
+
+      try {
+        const formData = new FormData();
+        formData.append("temp_filename", tempFilename);
+        formData.append("project_name", projectName);
+        formData.append("header_row", headerRow);
+
+        const res = await fetch("/api/convert-to-prow", { method: "POST", body: formData });
+        const data = await res.json();
+
+        activeSheet = "ALL";
+        closeImportModal();
+        setActiveWorkspaceUI(data.project_id, ` &bull; ${data.total_rows.toLocaleString()} Rows (${data.elapsed_sec}s)`);
+
+        await refreshWorkspaces();
+        await loadGrid();
+        switchRibbon("home");
+      } finally {
+        btn.disabled = false;
+        btn.innerText = "✓ Convert to .prow & Launch";
+      }
+    }
+
+    function populateColumnDropdowns(columns) {
+      const ids = ["sortColSelect", "formulaTargetCol", "formulaColA"];
+      ids.forEach(id => {
+        const el = document.getElementById(id);
+        const prev = el.value;
+        el.innerHTML = columns.map(c => `<option value="${c}">${c}</option>`).join("");
+        if (columns.includes(prev)) el.value = prev;
+      });
+    }
+
+    function renderBottomTotals(columns, totals) {
+      if (!showTotals) return "";
+      let tfoot = `<tfoot><tr><td class="total-label">TOTAL</td>`;
+      columns.forEach(col => {
+        const val = totals[col];
+        if (val !== undefined && val !== null) {
+          tfoot += `<td class="total-val" data-total-col="${col}">${val.toLocaleString("en-IN", { maximumFractionDigits: 2 })}</td>`;
+        } else {
+          tfoot += `<td data-total-col="${col}" style="color:#94a3b8; text-align:right;">—</td>`;
+        }
+      });
+      tfoot += `</tr></tfoot>`;
+      return tfoot;
+    }
+
+    async function loadGrid() {
+      if (!currentProjectId) currentProjectId = "book1";
+      const search = document.getElementById("searchInput").value;
+      const url = `/api/grid/${currentProjectId}?search=${encodeURIComponent(search)}&sheet=${encodeURIComponent(activeSheet)}&sort_col=${encodeURIComponent(currentSortCol)}&sort_dir=${currentSortDir}&include_totals=${showTotals}`;
+      const res = await fetch(url);
+      const data = await res.json();
+      latestGridData = data;
+
+      populateColumnDropdowns(data.columns);
+
+      const kpiStrip = document.getElementById("kpiStrip");
+      const nonZeroTotals = Object.entries(data.totals || {}).filter(([_, v]) => v !== 0);
+      if (showTotals && nonZeroTotals.length > 0) {
+        kpiStrip.classList.remove("hidden");
+        kpiStrip.innerHTML = `<div class="kpi-card"><span>Total Rows</span><strong>${data.filtered_count.toLocaleString()}</strong></div>`;
+        for (const [col, val] of nonZeroTotals) {
+          kpiStrip.innerHTML += `<div class="kpi-card"><span>Sum: ${col.replace(/_/g, " ")}</span><strong>${val.toLocaleString("en-IN")}</strong></div>`;
+        }
+      } else {
+        kpiStrip.classList.add("hidden");
+      }
+
+      // Render Bottom Sheet Tabs + "+" Add Sheet Button + Rename/Delete Controls
+      const tabsBar = document.getElementById("sheetTabsBar");
+      let tabsHtml = "";
+      if (data.sheets.length > 1) {
+        tabsHtml += `<button class="sheet-tab ${activeSheet === 'ALL' ? 'active' : ''}" onclick="switchSheet('ALL')">All Sheets</button>`;
+      }
+      data.sheets.forEach(s => {
+        const isActive = (activeSheet === s || (data.sheets.length === 1 && activeSheet === "ALL")) ? "active" : "";
+        const safeS = s.replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+        tabsHtml += `<button class="sheet-tab ${isActive}" onclick="switchSheet('${safeS}')" ondblclick="renameCurrentSheet('${safeS}')" title="Click to switch, double-click to rename">${escapeHtml(s)}</button>`;
+      });
+      tabsHtml += `<button class="sheet-tab add-sheet-btn" onclick="openAddSheetModal()" title="Add New Sheet">+</button>`;
+
+      // Right-side quick sheet controls (Rename / Delete active sheet)
+      tabsHtml += `
+        <div class="sheet-actions">
+          <button class="sheet-mini-btn" onclick="renameCurrentSheet()" title="Rename active sheet">✎ Rename Sheet</button>
+          ${data.sheets.length > 1 ? `<button class="sheet-mini-btn" style="color:#dc2626;" onclick="deleteCurrentSheet()" title="Delete active sheet">✕ Delete Sheet</button>` : ""}
+        </div>`;
+      tabsBar.innerHTML = tabsHtml;
+
+      let colgroup = `<colgroup><col style="width:56px;">`;
+      data.columns.forEach(col => {
+        const w = customColWidths[col] || 140;
+        colgroup += `<col data-col="${col}" style="width:${w}px;">`;
+      });
+      colgroup += `</colgroup>`;
+
+      let thead = `<thead><tr><th class="corner-cell"></th>` +
+        data.columns.map(col => `
+          <th data-col="${col}" onclick="selectEntireColumn('${col}')" title="Click to select Column ${col}">
+            ${escapeHtml(col)}
+            <div class="col-resizer" onclick="event.stopPropagation()" onmousedown="startColResize(event, '${col}')"></div>
+          </th>`).join("") +
+        `</tr></thead>`;
+
+      let tbody = `<tbody>`;
+      data.rows.forEach((row, rIdx) => {
+        const rowNum = rIdx + 1;
+        const customH = customRowHeights[row.id] ? `style="height:${customRowHeights[row.id]}px;"` : `style="height:28px;"`;
+        tbody += `<tr data-rowid="${row.id}" ${customH}>`;
+        tbody += `<td class="row-num" onclick="selectEntireRow(${row.id}, ${rowNum})" title="Click to select Row ${rowNum}">${rowNum}<div class="row-resizer" onclick="event.stopPropagation()" onmousedown="startRowResize(event, ${row.id})"></div></td>`;
+
+        data.columns.forEach((col, cIdx) => {
+          const val = row[col] ?? "";
+          const cellRef = `${colLetter(cIdx)}${rowNum}`;
+          const numClass = isNumericStr(val) ? "num-cell" : "";
+          tbody += `<td class="data-cell ${numClass}" data-col="${col}" contenteditable="true"
+            onfocus="selectCell(this, '${cellRef}', ${row.id}, '${col}', ${rIdx}, ${cIdx})"
+            onkeydown="handleCellKey(event, ${rIdx}, ${cIdx})"
+            onblur="saveCell(${row.id}, '${col}', this.innerText)">${escapeHtml(val)}</td>`;
+        });
+        tbody += `</tr>`;
+      });
+      tbody += `</tbody>`;
+
+      const tfoot = renderBottomTotals(data.columns, data.totals || {});
+
+      const grid = document.getElementById("mainGrid");
+      grid.classList.toggle("wrap-enabled", wrapEnabled);
+      grid.innerHTML = colgroup + thead + tbody + tfoot;
+
+      if (document.activeElement === document.getElementById("findInput") && document.getElementById("findInput").value.trim()) {
+        runFindInGrid();
+      }
+
+      document.getElementById("statusLeft").innerText =
+        `Ready  |  ${data.filtered_count.toLocaleString()} rows  |  ${data.latency_ms} ms`;
+      document.getElementById("statusRight").innerText = `Zoom ${currentZoom}%`;
+    }
+
+    function startColResize(e, colName) {
+      e.preventDefault();
+      e.stopPropagation();
+      const resizer = e.target;
+      resizer.classList.add("resizing");
+
+      const colEl = document.querySelector(`#mainGrid col[data-col="${colName}"]`);
+      const startX = e.pageX;
+      const startWidth = colEl ? parseInt(colEl.style.width, 10) : 140;
+
+      function onMouseMove(moveEvent) {
+        const newWidth = Math.max(55, startWidth + (moveEvent.pageX - startX));
+        if (colEl) colEl.style.width = `${newWidth}px`;
+        customColWidths[colName] = newWidth;
+      }
+
+      function onMouseUp() {
+        resizer.classList.remove("resizing");
+        document.removeEventListener("mousemove", onMouseMove);
+        document.removeEventListener("mouseup", onMouseUp);
+      }
+
+      document.addEventListener("mousemove", onMouseMove);
+      document.addEventListener("mouseup", onMouseUp);
+    }
+
+    function startRowResize(e, rowId) {
+      e.preventDefault();
+      e.stopPropagation();
+      const resizer = e.target;
+      resizer.classList.add("resizing");
+
+      const trEl = document.querySelector(`#mainGrid tr[data-rowid="${rowId}"]`);
+      const startY = e.pageY;
+      const startHeight = trEl ? trEl.offsetHeight : 28;
+
+      function onMouseMove(moveEvent) {
+        const newHeight = Math.max(24, startHeight + (moveEvent.pageY - startY));
+        if (trEl) trEl.style.height = `${newHeight}px`;
+        customRowHeights[rowId] = newHeight;
+      }
+
+      function onMouseUp() {
+        resizer.classList.remove("resizing");
+        document.removeEventListener("mousemove", onMouseMove);
+        document.removeEventListener("mouseup", onMouseUp);
+      }
+
+      document.addEventListener("mousemove", onMouseMove);
+      document.addEventListener("mouseup", onMouseUp);
+    }
+
+    function handleCellKey(e, rIdx, cIdx) {
+      if (e.key === "Enter" && (e.shiftKey || e.altKey)) {
+        e.preventDefault();
+        document.execCommand("insertLineBreak");
+        return;
+      }
+      if (e.key === "Enter") {
+        e.preventDefault();
+        e.target.blur();
+        const table = document.getElementById("mainGrid");
+        const nextRow = table.rows[rIdx + 2];
+        if (nextRow && nextRow.cells[cIdx + 1]) {
+          nextRow.cells[cIdx + 1].focus();
+        }
+      }
+    }
+
+    function switchSheet(sheetName) {
+      activeSheet = sheetName;
+      loadGrid();
+    }
+
+    function selectCell(td, cellRef, rowId, colName, rIdx, cIdx) {
+      clearRangeSelection();
+      selectedCell = { td, rowId, colName, rIdx, cIdx };
+      document.getElementById("activeCellRef").innerText = cellRef;
+      document.getElementById("formulaInput").value = td.innerText;
+    }
+
+    function commitFormulaBar() {
+      if (!selectedCell) return;
+      const newVal = document.getElementById("formulaInput").value;
+      selectedCell.td.innerText = newVal;
+      saveCell(selectedCell.rowId, selectedCell.colName, newVal);
+    }
+
+    async function saveCell(rowId, colName, newValue) {
+      document.getElementById("statusLeft").innerText = "Saving...";
+      const cleanVal = newValue.trim();
+
+      const localRow = latestGridData.rows.find(r => r.id === rowId);
+      if (localRow) localRow[colName] = cleanVal;
+
+      await fetch("/api/update-cell", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          project_id: currentProjectId,
+          row_id: rowId,
+          column_name: colName,
+          new_value: cleanVal
+        })
+      });
+
+      if (showTotals) {
+        const res = await fetch(`/api/grid/${currentProjectId}?sheet=${encodeURIComponent(activeSheet)}&include_totals=true`);
+        const data = await res.json();
+        latestGridData.totals = data.totals;
+        data.columns.forEach(col => {
+          const footCell = document.querySelector(`#mainGrid tfoot td[data-total-col="${col}"]`);
+          if (footCell) {
+            const val = data.totals[col];
+            footCell.innerText = val !== undefined && val !== null ? val.toLocaleString("en-IN", { maximumFractionDigits: 2 }) : "—";
+          }
+        });
+      }
+
+      document.getElementById("statusLeft").innerText = `Saved to ${currentProjectId}.prow`;
+    }
+
+    async function addNewRow() {
+      await fetch(`/api/add-row/${currentProjectId}?sheet=${encodeURIComponent(activeSheet)}`, { method: "POST" });
+      loadGrid();
+    }
+
+    async function deleteSelectedRow() {
+      const targetRowId = selectedRowId || (selectedCell ? selectedCell.rowId : null);
+      if (!targetRowId) return alert("Click a Row number or any cell in the row you want to delete first.");
+      await fetch(`/api/delete-row/${currentProjectId}/${targetRowId}`, { method: "DELETE" });
+      selectedCell = null;
+      clearRangeSelection();
+      loadGrid();
+    }
+
+    async function addNewColumn() {
+      const colName = document.getElementById("newColNameInput").value.trim();
+      if (!colName) return alert("Enter a column name first.");
+      await fetch("/api/add-column", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ project_id: currentProjectId, column_name: colName })
+      });
+      document.getElementById("newColNameInput").value = "";
+      loadGrid();
+    }
+
+    function applySort(dir) {
+      currentSortCol = document.getElementById("sortColSelect").value;
+      currentSortDir = dir;
+      loadGrid();
+    }
+
+    async function runColumnFormula() {
+      const targetCol = document.getElementById("formulaTargetCol").value;
+      const colA = document.getElementById("formulaColA").value;
+      const operator = document.getElementById("formulaOperator").value;
+      const operandB = document.getElementById("formulaOperandB").value.trim();
+      if (!operandB) return alert("Enter a number or column name.");
+
+      document.getElementById("statusLeft").innerText = "Calculating formula across all rows...";
+      await fetch("/api/apply-formula", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          project_id: currentProjectId,
+          target_column: targetCol,
+          source_col_a: colA,
+          operator: operator,
+          operand_b: operandB
+        })
+      });
+      loadGrid();
+    }
+
+    function setZoom(pct) {
+      currentZoom = pct;
+      document.getElementById("sheetArea").style.zoom = `${pct}%`;
+      document.getElementById("statusRight").innerText = `Zoom ${pct}%`;
+    }
+
+    function exportFile(type) {
+      window.location.href = `/api/export-${type}/${currentProjectId}`;
+    }
+  </script>
+</body>
+</html>
