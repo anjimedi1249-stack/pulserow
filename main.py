@@ -773,3 +773,34 @@ def export_pptx(project_id: str):
     out_path = os.path.join(STORAGE_DIR, f"{project_id}_deck.pptx")
     prs.save(out_path)
     return FileResponse(out_path, filename=f"{project_id}_executive_deck.pptx")
+@app.get("/manifest.json")
+def get_manifest():
+    return {
+        "name": "PulseRow Operational Grid",
+        "short_name": "PulseRow",
+        "description": "High-Speed Operational Spreadsheet & Ledger Engine",
+        "start_url": "/",
+        "display": "standalone",
+        "background_color": "#ffffff",
+        "theme_color": "#107c41",
+        "icons": [
+            {
+                "src": "https://cdn-icons-png.flaticon.com/512/2965/2965327.png",
+                "sizes": "512x512",
+                "type": "image/png",
+                "purpose": "any maskable"
+            }
+        ]
+    }
+
+
+@app.get("/sw.js")
+def get_service_worker():
+    js_code = """
+    self.addEventListener('install', (e) => self.skipWaiting());
+    self.addEventListener('activate', (e) => e.waitUntil(clients.claim()));
+    self.addEventListener('fetch', (e) => {
+      e.respondWith(fetch(e.request).catch(() => caches.match(e.request)));
+    });
+    """
+    return HTMLResponse(content=js_code, media_type="application/javascript")
